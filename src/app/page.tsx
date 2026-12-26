@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { pageMetadata } from "./site";
 import {
   Bot,
   BrainCircuit,
@@ -37,6 +38,12 @@ const descriptions = [
   "Scripts and workflows",
   "Utilities for developers",
 ];
+export const metadata = pageMetadata(
+  "/",
+  "Find and compare open-source GitHub projects",
+  "Search GitHub by project idea, filter by language and license, and compare up to four repositories by relevance, activity and community adoption.",
+);
+
 export default function Home() {
   return (
     <>

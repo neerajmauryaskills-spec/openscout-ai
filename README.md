@@ -2,7 +2,7 @@
 
 Find public GitHub projects for a specific idea and compare up to four against the same requirements. OpenScout shows which search terms matched, when code was last pushed and what license GitHub reports.
 
-**[Try OpenScout](https://openscout-ai.vercel.app/) · [Search React dashboards](https://openscout-ai.vercel.app/search?q=React+dashboard) · [Explore trending projects](https://openscout-ai.vercel.app/trending)**
+**[Try OpenScout](https://www.openscoutai.online/) · [Search React dashboards](https://www.openscoutai.online/search?q=React+dashboard) · [Explore trending projects](https://www.openscoutai.online/trending)**
 
 ![OpenScout discovery page with project search, examples and recently created repositories](docs/images/discover.png)
 
@@ -10,7 +10,7 @@ Find public GitHub projects for a specific idea and compare up to four against t
 
 1. **Describe the project.** Try `Python web framework`. Use the filters to narrow by language, license or last push. Copy the URL to share the search.
 2. **Inspect a result.** Open **View Details** for metadata, a plain-text README preview and matched or unverified terms.
-3. **Compare alternatives.** Select **Compare** on two to four cards or enter GitHub names such as `pallets/flask` and `fastapi/fastapi` on the [comparison page](https://openscout-ai.vercel.app/compare). Enter one shared requirement and select **Evaluate**.
+3. **Compare alternatives.** Select **Compare** on two to four cards or enter GitHub names such as `pallets/flask` and `fastapi/fastapi` on the [comparison page](https://www.openscoutai.online/compare). Enter one shared requirement and select **Evaluate**.
 4. **Save what looks promising.** Bookmarks stay in this browser. Check the actual implementation and license before adopting a dependency.
 
 ![Side-by-side evaluation of FastAPI, Flask and Django for a Python web framework](docs/images/compare.png)
