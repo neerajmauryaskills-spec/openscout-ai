@@ -1,173 +1,145 @@
-
-const examples = [
-  "Find a RAG chatbot with Google Drive integration",
-  "Find an open-source AI coding agent",
-  "Find a React dashboard with authentication",
-  "Find a Python FastAPI SaaS starter",
-  "Find an open-source PDF question-answering system",
+import Link from "next/link";
+import {
+  Bot,
+  BrainCircuit,
+  Globe,
+  Smartphone,
+  Cloud,
+  ShieldCheck,
+  Database,
+  Workflow,
+  Terminal,
+  ArrowUpRight,
+  Sparkles,
+} from "lucide-react";
+import { SearchBox, Trending, History } from "./discovery";
+import { Results, Method } from "./cards";
+import { topics, languages } from "./filters";
+const categories = [
+  "Artificial Intelligence",
+  "Machine Learning",
+  "Web Development",
+  "Mobile Development",
+  "DevOps",
+  "Cybersecurity",
+  "Data Engineering",
+  "Automation",
+  "Open-Source Tools",
 ];
-
+const descriptions = [
+  "Agents and language models",
+  "Training and inference",
+  "Frameworks and interfaces",
+  "Native and cross-platform apps",
+  "Infrastructure and delivery",
+  "Defensive tools and auditing",
+  "Pipelines and storage",
+  "Scripts and workflows",
+  "Utilities for developers",
+];
 export default function Home() {
   return (
-    <main className="openscout-page">
-
-      <nav className="navbar">
-
-        <div className="brand">
-          <span className="brand-icon">◈</span>
-          OpenScout AI
+    <>
+      <div className="hero">
+        <div className="eyebrow">
+          <Sparkles /> GitHub repository intelligence
         </div>
-
-        <div className="nav-links">
-          <a href="#features">Features</a>
-          <a href="#how">How it works</a>
-
-          <a
-            href="https://github.com"
-            target="_blank"
-            rel="noreferrer"
-          >
-            GitHub
-          </a>
-        </div>
-
-      </nav>
-
-
-      <section className="hero">
-
-        <div className="hero-badge">
-          AI research assistant for open-source software
-        </div>
-
         <h1>
-          Find the best open-source
-          <span> projects for your idea.</span>
+          Discover Open Source.
+          <br />
+          <span>Build Something Extraordinary.</span>
         </h1>
-
-        <p className="hero-copy">
-          Describe what you want to build.
-          OpenScout AI searches GitHub, evaluates
-          repository signals and ranks projects
-          worth exploring before you build from scratch.
+        <p>
+          Find, analyze, compare, and explore the best open-source projects for
+          your next big idea.
         </p>
-
-
-        <form
-          className="search-box"
-          action="/search"
-          method="GET"
-        >
-
-          <textarea
-            name="q"
-            placeholder="Example: Find a production-ready RAG chatbot with React, Python, PostgreSQL and Google Drive..."
-            rows={3}
-            required
-          />
-
-          <button type="submit">
-            Find Projects →
-          </button>
-
-        </form>
-
-
-        <p className="example-label">
-          TRY AN EXAMPLE
-        </p>
-
-
-        <div className="example-list">
-
-          {examples.map((example) => (
-
-            <a
-              key={example}
-              href={
-                "/search?q=" +
-                encodeURIComponent(example)
-              }
+        <SearchBox hero />
+      </div>
+      <Trending home />
+      <section>
+        <h2>Explore by Category</h2>
+        <div className="grid">
+          {[
+            Bot,
+            BrainCircuit,
+            Globe,
+            Smartphone,
+            Cloud,
+            ShieldCheck,
+            Database,
+            Workflow,
+            Terminal,
+          ].map((Icon, i) => (
+            <Link
+              className="panel row category"
+              key={i}
+              href={"/search?topic=" + topics[i] + "&sort=Most+Stars"}
             >
-              {example}
-            </a>
-
+              <Icon />
+              <div className="grow">
+                <strong>{categories[i]}</strong>
+                <small>{descriptions[i]}</small>
+              </div>
+              <ArrowUpRight aria-label="Explore" />
+            </Link>
           ))}
-
         </div>
-
       </section>
-
-
-      <section
-        className="features-section"
-        id="features"
-      >
-
-        <div
-          className="section-heading"
-          id="how"
-        >
-
-          <span>
-            HOW OPENSCOUT WORKS
-          </span>
-
-          <h2>
-            From idea to reusable code.
-          </h2>
-
-          <p>
-            OpenScout looks beyond GitHub stars
-            to identify projects that better match
-            what you actually want to build.
-          </p>
-
+      <section>
+        <h2>Popular Developer Technologies</h2>
+        <div className="row chips">
+          {[...languages, "React", "Docker", "Next.js", "PostgreSQL"].map(
+            (t) => (
+              <Link
+                key={t}
+                href={
+                  "/search?" +
+                  (languages.includes(t) ? "language=" : "q=") +
+                  encodeURIComponent(t) +
+                  "&sort=Most+Stars"
+                }
+              >
+                {t}
+              </Link>
+            ),
+          )}
         </div>
-
-
-        <div className="feature-grid">
-
-          <article>
-            <div>01</div>
-            <h3>Search GitHub</h3>
-            <p>
-              Discover relevant public repositories
-              using multiple targeted searches.
-            </p>
-          </article>
-
-          <article>
-            <div>02</div>
-            <h3>Analyse evidence</h3>
-            <p>
-              Review repository metadata,
-              technologies, activity and licensing.
-            </p>
-          </article>
-
-          <article>
-            <div>03</div>
-            <h3>Rank intelligently</h3>
-            <p>
-              Balance relevance and quality instead
-              of sorting projects only by stars.
-            </p>
-          </article>
-
-          <article>
-            <div>04</div>
-            <h3>Reuse smarter</h3>
-            <p>
-              Evaluate existing projects before
-              building everything from scratch.
-            </p>
-          </article>
-
-        </div>
-
       </section>
-
-    </main>
+      <section>
+        <h2>How OpenScout Works</h2>
+        <div className="grid">
+          {[
+            "Describe your idea",
+            "Inspect the evidence",
+            "Compare your shortlist",
+          ].map((t, i) => (
+            <div className="panel" key={t}>
+              <strong>
+                0{i + 1} / {t}
+              </strong>
+              <p>
+                {
+                  [
+                    "Search public GitHub projects by feature, stack or topic.",
+                    "Check term matches, activity, license and README details.",
+                    "Save projects here and compare up to four against one requirement.",
+                  ][i]
+                }
+              </p>
+            </div>
+          ))}
+        </div>
+        <Method />
+      </section>
+      <section>
+        <h2>Featured Open-Source Projects</h2>
+        <p>Developer tools ranked by total GitHub stars</p>
+        <Results
+          params={{ topic: "developer-tools", sort: "Most Stars" }}
+          limit={3}
+        />
+      </section>
+      <History />
+    </>
   );
 }
