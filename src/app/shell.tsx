@@ -138,6 +138,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <Navigation menu={menu} open={open} />
             </Suspense>
             <div className="row">
+              <Feedback />
               <button
                 className="bare"
                 aria-label="Toggle color theme"
@@ -163,6 +164,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         <main className="wrap">{children}</main>
+        <Suspense fallback={null}>
+          <SiteAnalytics />
+        </Suspense>
         <footer className="wrap between">
           <strong>OpenScout AI</strong>
           <a href="mailto:neerajmaurya20052005@gmail.com">
@@ -177,6 +181,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 import { Suspense } from "react";
+import { Feedback } from "./feedback";
+import { SiteAnalytics } from "./analytics";
 function Navigation({
   menu,
   open,
