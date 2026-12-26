@@ -1,0 +1,30 @@
+name: Bug report
+description: Report a reproducible problem with OpenScout.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: This report is public. Remove credentials, private search terms and personal data. Report security concerns privately by email.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Which page were you on and how can we reproduce the problem?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on Android

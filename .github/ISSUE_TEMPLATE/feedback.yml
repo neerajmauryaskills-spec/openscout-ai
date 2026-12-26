@@ -1,0 +1,31 @@
+name: Product feedback
+description: Tell us how a repository search or comparison went.
+title: "[Feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: This is public. Please omit sensitive search terms, tokens and personal information.
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Did you find a repository you would try?
+      options:
+        - "Yes"
+        - "Maybe"
+        - "No"
+        - "I was exploring"
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: What were you trying to do?
+      placeholder: I wanted a dashboard starter I could adapt for a small team.
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: What helped, or what would you change first?
+    validations:
+      required: true
