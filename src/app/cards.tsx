@@ -12,46 +12,88 @@ import {
   Scale,
   Clock,
 } from "lucide-react";
+import { ProjectTools } from "./tools";
 import { useLibrary } from "./shell";
 import type { Repo } from "./api/search/github";
 export type { Repo };
+import { origin } from "./site";
+import { refineURL } from "./refine";
+import curated from "../../data/curated.json";
 type Reply = {
+  releases?: { tag: string; date: string; url: string }[];
+  branch?: string;
+  path?: string;
   results: Repo[];
   message?: string;
   error?: string;
   partial?: boolean;
   text?: string;
 };
+type RequestEntry = {
+  controller: AbortController;
+  refs: number;
+  promise: Promise<Reply>;
+  data?: Reply;
+  until: number;
+};
+const cache = new Map<string, RequestEntry>();
+function request(body: string) {
+  const hit = cache.get(body);
+  if (hit && hit.until > Date.now()) return hit;
+  const controller = new AbortController();
+  const entry: RequestEntry = {
+    controller,
+    refs: 0,
+    until: Date.now() + 90000,
+    promise: fetch("/api/search", {
+      method: "POST",
+      body,
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+    })
+      .then((res) => res.json())
+      .catch(() => ({
+        results: [],
+        error: "Connection failed. Check your network.",
+      }))
+      .then((data) => {
+        if (!data.error) entry.data = data;
+        else if (cache.get(body) === entry) cache.delete(body);
+        return data;
+      }),
+  };
+  if (cache.size >= 80) cache.delete(cache.keys().next().value!);
+  cache.set(body, entry);
+  return entry;
+}
+function cached(body: string) {
+  const hit = cache.get(body);
+  return hit && hit.until > Date.now() ? hit.data : undefined;
+}
 export function useResults(params: object | null) {
   const body = params ? JSON.stringify(params) : "";
   const [response, set] = useState<{ body: string; data: Reply }>();
   const [attempt, retry] = useState(0);
   useEffect(() => {
     if (!body) return;
-    const abort = new AbortController();
-    fetch("/api/search", {
-      method: "POST",
-      body,
-      headers: { "Content-Type": "application/json" },
-      signal: abort.signal,
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (!abort.signal.aborted) set({ body, data });
-      })
-      .catch(() => {
-        if (!abort.signal.aborted)
-          set({
-            body,
-            data: {
-              results: [],
-              error: "Connection failed. Check your network.",
-            },
-          });
-      });
-    return () => abort.abort();
+    const entry = request(body);
+    entry.refs++;
+    let active = true;
+    entry.promise.then((data) => {
+      if (active) set({ body, data });
+    });
+    return () => {
+      active = false;
+      entry.refs--;
+      setTimeout(() => {
+        if (!entry.refs && !entry.data) {
+          if (cache.get(body) === entry) cache.delete(body);
+          entry.controller.abort();
+        }
+      }, 150);
+    };
   }, [body, attempt]);
-  const data = response?.body === body ? response.data : undefined;
+  const data = response?.body === body ? response.data : cached(body);
   const state = !data ? (
     <Skeleton />
   ) : data.error ? (
@@ -106,45 +148,149 @@ export function Results({
       {rows?.length ? (
         <div className="grid">
           {rows.map((r) => (
-            <Card r={r} key={r.repository} query={params.query} />
+            <Card
+              r={r}
+              key={r.repository}
+              query={params.query}
+              against={omit}
+            />
           ))}
         </div>
       ) : (
-        <p className="panel">
-          No matches in this set. Try a broader term, time window or fewer
-          filters.
-        </p>
+        <div className="panel">
+          <strong>No matches for these filters</strong>
+          <p>Try a related category or broaden your search.</p>
+          <div className="row chips">
+            {[
+              ...new Set([
+                (params.topic === "ai"
+                  ? "artificial-intelligence"
+                  : params.topic === "data-science"
+                    ? "machine-learning"
+                    : params.topic) ||
+                  new URL(
+                    refineURL(params.query || ""),
+                    origin,
+                  ).searchParams.get("topic") ||
+                  "developer-tools",
+                "ai-agents",
+                "cybersecurity",
+              ]),
+            ].map((t) => (
+              <Link key={t} href={"/category/" + t}>
+                {t}
+              </Link>
+            ))}
+            <Link href={refineURL(params.query || "developer tools", true)}>
+              ✦ Refine
+            </Link>
+            <Link href="/search?gems=1">Show Rising Gems</Link>
+            <Link href="/search">Reset Filters</Link>
+          </div>
+        </div>
       )}
     </>
   );
 }
 export const score = (value: number | null) =>
-  value == null ? "Not evaluated" : value + "/100";
+  value == null ? "—" : value + "/100";
 export function Method() {
   return (
     <details>
-      <summary>How the OpenScout Score works</summary>
+      <summary>How scoring works</summary>
       <p>
-        OpenScout weighs matched query terms (40%), last push (20%),
-        documentation metadata (15%), logarithmic star count (10%), identified
-        license (10%) and repository status (5%). Documentation starts at 20
-        points, plus 45 for a description and 35 for topics. README content is
-        excluded. Scores require a query and are independent of GitHub. Activity
-        and popularity do not guarantee security or production readiness.
+        Health uses activity, documentation signals, license, stars and archive
+        status. Fit shows the share of your terms found in GitHub metadata.{" "}
+        <Link className="accent" href="/methodology">
+          Review the weights
+        </Link>
       </p>
     </details>
+  );
+}
+export function Avatar({ r }: { r: Repo }) {
+  const [failed, set] = useState("");
+  const owner = r.repository.split("/")[0];
+  return r.avatar && failed !== r.avatar ? (
+    <Image
+      unoptimized
+      width={42}
+      height={42}
+      alt={owner + " GitHub avatar"}
+      src={r.avatar}
+      onError={() => set(r.avatar || "")}
+    />
+  ) : (
+    <span className="initials" aria-label={owner}>
+      {owner.slice(0, 2).toUpperCase()}
+    </span>
+  );
+}
+export function verdict(r: Repo) {
+  if (r.archived)
+    return "you need a historical reference. This repository is archived.";
+  if (r.hints.includes("Self-hostable"))
+    return "you want to explore self-hosting. Check the deployment guide first.";
+  if (r.evidence_found.length)
+    return (
+      "you need " +
+      r.evidence_found.slice(0, 3).join(", ") +
+      " and can verify these metadata matches."
+    );
+  return (
+    "you want " +
+    (r.language ? "a " + r.language + " example" : "a reference project") +
+    " with " +
+    (r.category === "Permissive"
+      ? "a permissive license"
+      : r.maintenance === "Active"
+        ? "recent commits"
+        : "a history you can inspect") +
+    "."
+  );
+}
+function QuickTry({ r }: { r: Repo }) {
+  const { data } = useResults({ id: r.repository, readme: true });
+  // Only surface simple, single-line examples from fenced README code.
+  const lines = Array.from(
+    (data?.text || "").matchAll(
+      /^```(?:bash|sh|shell|console|zsh)?[ \t]*\r?\n([\s\S]*?)^```/gm,
+    ),
+    (m) => m[1],
+  )
+    .join("\n")
+    .split("\n");
+  const command = lines
+    .map((s) => s.trim().replace(/^\$ /, ""))
+    .find(
+      (s) =>
+        /^(?:npm (?:ci|install|start|run dev)|pip3? install|python -m pip install|go (?:run|install)|cargo (?:run|install|build)|docker (?:run|compose up)|pnpm (?:install|dev)|yarn(?: install)?)(?: [\w@./:-]+)*$/.test(
+          s,
+        ) && s.length < 140,
+    );
+  return (
+    <>
+      <small>
+        {command
+          ? "Quick try · README example, review before running"
+          : "Quick try · clone first, then check the README"}
+      </small>
+      <pre>{command || "git clone " + r.github_url + ".git"}</pre>
+    </>
   );
 }
 export function Card({
   r,
   query = "",
   detail = false,
+  against,
 }: {
   r: Repo;
   query?: string;
   detail?: boolean;
+  against?: string;
 }) {
-  const { saved, compare, change } = useLibrary();
+  const { saved, compare, change, stack } = useLibrary();
   const id = r.repository;
   const [owner, name] = id.split("/");
   const href =
@@ -154,13 +300,7 @@ export function Card({
   return (
     <article className="panel card">
       <div className="row">
-        <Image
-          unoptimized
-          width={42}
-          height={42}
-          alt={owner + " GitHub avatar"}
-          src={"https://github.com/" + owner + ".png?size=84"}
-        />
+        <Avatar r={r} />
         <div className="grow">
           <Link className="name" href={href}>
             {name}
@@ -214,15 +354,69 @@ export function Card({
           Updated {r.updated.slice(0, 10)}
         </span>
       </div>
-      <small>
-        OpenScout Score · <strong>{score(r.openscout_score)}</strong>
-      </small>
+      <div className="row tags signals">
+        {(r.curated || curated.some((c) => c.repo === id)) && (
+          <span>Curated</span>
+        )}
+        <span>{r.maintenance}</span>
+        <span>{r.category}</span>
+        {[...r.hints, ...r.tools].map((t) => (
+          <span
+            title="Inferred from language, description or topics. Verify the README."
+            key={t}
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+      <div className="between">
+        <strong>Repo Health {score(r.health)}</strong>
+        {r.relevance !== null && (
+          <small>Requirement Fit {score(r.relevance)}</small>
+        )}
+      </div>
+      <progress max="100" value={r.health} aria-label="Repo health" />
+      <details className="why">
+        <summary>Why {r.health}?</summary>
+        {Object.entries(r.points).map(([k, v]) => (
+          <small key={k}>
+            {k} +{v}
+          </small>
+        ))}
+        {r.relevance !== null && (
+          <p>
+            Requirement fit · {r.evidence_found.length} of{" "}
+            {r.evidence_found.length + r.not_verified.length} terms found
+          </p>
+        )}
+      </details>
+      {detail && (
+        <>
+          <p>
+            <strong>Pick this if… </strong>
+            {verdict(r)}
+          </p>
+          <QuickTry r={r} />
+        </>
+      )}
+      {against && (
+        <Link className="accent" href={"/compare?repos=" + against + "," + id}>
+          Compare vs {name}
+        </Link>
+      )}
+      <ProjectTools r={r} query={query} />
       <div className="row actions">
         {!detail && (
           <Link href={href}>
             View Details <ArrowUpRight aria-hidden="true" />
           </Link>
         )}
+        <button
+          aria-pressed={stack.includes(id)}
+          onClick={() => change("stack", id)}
+        >
+          {stack.includes(id) ? "− Stack" : "+ Stack"}
+        </button>
         <button aria-pressed={selected} onClick={() => change("compare", id)}>
           <GitCompare aria-hidden="true" />
           {selected ? "Remove" : "Compare"}

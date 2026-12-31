@@ -1,3 +1,4 @@
+import { Waves } from "./waves";
 import Link from "next/link";
 import { metadataFor } from "./site";
 import { StructuredData } from "./structured-data";
@@ -15,6 +16,8 @@ import {
   Terminal,
   ArrowUpRight,
   Sparkles,
+  Layers,
+  BookOpen,
 } from "lucide-react";
 import { SearchBox, Trending, History } from "./discovery";
 import { Results, Method } from "./cards";
@@ -25,6 +28,7 @@ export default function Home() {
     <>
       <StructuredData />
       <div className="hero">
+        <Waves />
         <div className="eyebrow">
           <Sparkles aria-hidden="true" /> GitHub repository intelligence
         </div>
@@ -39,25 +43,14 @@ export default function Home() {
         </p>
         <SearchBox hero />
       </div>
-      <Trending home />
       <section>
-        <h2>Developer guides</h2>
-        <div className="grid">
-          {Object.entries(sections).map(([path, label]) => (
-            <div className="panel" key={path}>
-              <h3><Link href={"/" + path}>{label} →</Link></h3>
-              {guides.filter((g) => g.section === path).map((g) => (
-                <p key={g.slug}>
-                  <Link href={guidePath(g)} className="accent">{g.title}</Link>
-                </p>
-              ))}
-            </div>
-          ))}
+        <div className="between">
+          <h2>Explore by Category</h2>
+          <Link className="accent" href="/search?hidden=1">
+            Hidden Gems →
+          </Link>
         </div>
-      </section>
-      <section>
-        <h2>Explore by Category</h2>
-        <div className="grid">
+        <div className="grid category-list">
           {[
             Bot,
             BrainCircuit,
@@ -68,6 +61,8 @@ export default function Home() {
             Database,
             Workflow,
             Terminal,
+            Layers,
+            BookOpen,
           ].map((Icon, i) => (
             <Link
               className="panel row category"
@@ -81,6 +76,28 @@ export default function Home() {
               </div>
               <ArrowUpRight aria-hidden="true" />
             </Link>
+          ))}
+        </div>
+      </section>
+      <Trending home />
+      <section>
+        <h2>Developer guides</h2>
+        <div className="grid">
+          {Object.entries(sections).map(([path, label]) => (
+            <div className="panel" key={path}>
+              <h3>
+                <Link href={"/" + path}>{label} →</Link>
+              </h3>
+              {guides
+                .filter((g) => g.section === path)
+                .map((g) => (
+                  <p key={g.slug}>
+                    <Link href={guidePath(g)} className="accent">
+                      {g.title}
+                    </Link>
+                  </p>
+                ))}
+            </div>
           ))}
         </div>
       </section>
@@ -106,6 +123,11 @@ export default function Home() {
       </section>
       <section>
         <h2>How OpenScout Works</h2>
+        <div className="row chips">
+          <Link href="/search">Search repositories</Link>
+          <Link href="/features">Features</Link>
+          <Link href="/about">About OpenScout AI</Link>
+        </div>
         <div className="grid">
           {[
             "Describe your idea",

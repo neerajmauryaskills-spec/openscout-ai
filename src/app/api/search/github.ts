@@ -2,6 +2,8 @@ import "server-only";
 import { validId } from "../../filters";
 
 export type GitHubRepository = {
+  owner?: { avatar_url?: string };
+  default_branch?: string;
   id: number;
   private: boolean;
   visibility: string;
@@ -164,30 +166,72 @@ function scoreRepository(repo: GitHubRepository, terms: string[]) {
   const community = Math.min(100, Math.log10(repo.stargazers_count + 1) * 25);
 
   const documentation =
-    (repo.description ? 45 : 0) +
-    ((repo.topics?.length ?? 0) > 0 ? 35 : 0) +
-    20;
-
-  const license =
-    repo.license?.spdx_id && repo.license.spdx_id !== "NOASSERTION" ? 100 : 20;
-
-  let repositoryState = 100;
-
-  if (repo.archived) repositoryState -= 80;
-  if (repo.fork) repositoryState -= 30;
-
-  repositoryState = Math.max(0, repositoryState);
-
-  const score =
-    relevance * 0.4 +
-    activity * 0.2 +
-    documentation * 0.15 +
-    community * 0.1 +
-    license * 0.1 +
-    repositoryState * 0.05;
-
+    (repo.description ? 50 : 0) + (repo.topics?.length ? 50 : 0);
+  const license = repo.license?.spdx_id || "Unknown";
+  const category = /^(MIT|Apache-2\.0|BSD-[\w.-]+|ISC)$/i.test(license)
+    ? "Permissive"
+    : /^(A?GPL|LGPL)-/.test(license)
+      ? "Copyleft"
+      : "None/Unknown · check license";
+  const maintenance = repo.archived
+    ? "Archived"
+    : daysFromPush <= 90
+      ? "Active"
+      : daysFromPush <= 365
+        ? "Slowing"
+        : "Stale";
+  const points = {
+    Activity: Math.round(activity * 0.35),
+    Documentation: documentation * 0.15,
+    License: ["NOASSERTION", "Unknown", "NONE"].includes(license) ? 0 : 15,
+    Traction: Math.round(community * 0.2),
+    Unarchived: repo.archived ? 0 : 15,
+  };
+  const health = Object.values(points).reduce((sum, x) => sum + x, 0);
+  const topics = repo.topics ?? [];
+  const description = repo.description || "";
+  const keyRequired =
+    !/\b(no|not|without|never|optional|doesn.t|don.t|free of)\b/i.test(
+      description,
+    ) && /\b(requires? (?:an? )?api key|api key required)\b/i.test(description);
+  const hints = [
+    ...(["docker-compose", "self-hosted", "self-hostable"].some((x) =>
+      topics.includes(x),
+    )
+      ? ["Self-hostable"]
+      : []),
+    ...(keyRequired || topics.includes("api-key-required")
+      ? ["Likely API Key"]
+      : []),
+    ...(!keyRequired &&
+    !topics.includes("api-key-required") &&
+    /\b100% free (?:and|&) (?:fully )?local\b/i.test(description)
+      ? ["100% Free / Local"]
+      : []),
+  ];
+  const runtime = (
+    {
+      JavaScript: "npm",
+      TypeScript: "npm",
+      Python: "pip",
+      Go: "Go",
+      Rust: "Cargo",
+    } as Record<string, string>
+  )[repo.language || ""];
+  const tools = [
+    ...(runtime ? [runtime] : []),
+    ...(topics.some((t) => t === "docker" || t === "docker-compose") ||
+    repo.language === "Dockerfile"
+      ? ["Docker"]
+      : []),
+  ];
   return {
-    score: Math.round(score * 10) / 10,
+    points,
+    health,
+    maintenance,
+    category,
+    hints,
+    tools,
     relevance: Math.round(relevance * 10) / 10,
     activity,
     community: Math.round(community * 10) / 10,
@@ -221,9 +265,23 @@ export function result(repo: GitHubRepository, terms: string[], index: number) {
     repository: repo.full_name,
     github_url: "https://github.com/" + repo.full_name,
     description: repo.description,
-    openscout_score: terms.length ? analysis.score : null,
-    metadata_score: analysis.score,
-    readme_evidence_score: 0,
+    curated: false,
+    avatar: repo.owner?.avatar_url?.startsWith(
+      "https://avatars.githubusercontent.com/",
+    )
+      ? repo.owner.avatar_url
+      : null,
+    branch: repo.default_branch,
+    health: analysis.health,
+    points: analysis.points,
+    maintenance: analysis.maintenance,
+    category: analysis.category,
+    hints: analysis.hints,
+    tools: analysis.tools,
+    openscout_score: terms.length ? analysis.relevance : null,
+    metadata_score: analysis.health,
+
+    created: repo.created_at,
     stars: repo.stargazers_count,
     forks: repo.forks_count,
     language: repo.language,
@@ -232,7 +290,7 @@ export function result(repo: GitHubRepository, terms: string[], index: number) {
     not_verified: analysis.unverifiedTerms,
     why_recommended: reasons,
     assessment_source: "Live OpenScout metadata analysis",
-    ai_analysis: "temporarily_unavailable",
+
     topics: repo.topics ?? [],
     archived: repo.archived,
     updated: repo.updated_at,
@@ -260,7 +318,9 @@ export async function github(path: string) {
   if (hit && hit.until > Date.now()) return hit.data;
   // README responses lack visibility metadata. Require public access even
   // if repository visibility changed after the metadata was cached.
-  const token = /^repos\/[^/]+\/[^/]+\/readme$/.test(path)
+  const token = /^repos\/[^/]+\/[^/]+\/(?:readme|releases\?per_page=12)$/.test(
+    path,
+  )
     ? undefined
     : process.env.GITHUB_TOKEN;
   const data = fetch("https://api.github.com/" + path, {

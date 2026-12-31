@@ -8,7 +8,8 @@ import {
   getRepository,
   result,
 } from "@/app/api/search/github";
-import { pageMetadata } from "@/app/site";
+import { StructuredData } from "@/app/structured-data";
+import { origin, pageMetadata } from "@/app/site";
 import { validId } from "@/app/filters";
 
 // Resolve the actual repository before emitting its heading and metadata.
@@ -55,8 +56,12 @@ export async function generateMetadata({ params }: Props) {
     (label.length <= 20
       ? " on GitHub. Review activity, license, language, stars and forks, preview the README file and compare alternatives with OpenScout AI."
       : " on GitHub. Check recent activity, license, stars and forks, then compare projects side by side with OpenScout AI.");
+  const meta = pageMetadata("/repository/" + id, topic, description);
+  const images = [origin + "/repository/" + id + "/opengraph-image"];
   return {
-    ...pageMetadata("/repository/" + id, topic, description),
+    ...meta,
+    openGraph: { ...meta.openGraph, images },
+    twitter: { ...meta.twitter, images },
     ...(!data ? { robots: { index: false } } : {}),
   };
 }
@@ -78,6 +83,19 @@ export default async function Page({ params, searchParams }: Props) {
   return (
     <>
       <h1>{data?.full_name ?? owner + "/" + repo} on GitHub</h1>
+      {data && (
+        <StructuredData
+          value={{
+            "@context": "https://schema.org",
+            "@type": "SoftwareSourceCode",
+            name: data.full_name,
+            codeRepository: "https://github.com/" + data.full_name,
+            programmingLanguage: data.language ?? undefined,
+            description: data.description ?? undefined,
+            url: origin + "/repository/" + data.full_name,
+          }}
+        />
+      )}
       <Repository initial={initial} />
     </>
   );

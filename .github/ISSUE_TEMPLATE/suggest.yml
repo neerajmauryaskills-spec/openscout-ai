@@ -1,0 +1,17 @@
+name: Suggest a repository
+description: Recommend a public project for OpenScout AI
+title: "Suggest a repository · "
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: Public GitHub URL
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Which category fits and why is the project useful?
+    validations:
+      required: true

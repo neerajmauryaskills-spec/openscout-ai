@@ -1,4 +1,13 @@
-import { filters, languages, periods } from "../../filters";
+import { keywords } from "../../keywords";
+import curated from "../../../../data/curated.json";
+import {
+  aliases,
+  goals,
+  rising,
+  filters,
+  languages,
+  periods,
+} from "../../filters";
 
 import { NextRequest, NextResponse } from "next/server";
 
@@ -15,7 +24,7 @@ import {
 } from "./github";
 function licenseGroup(id: string) {
   if (["Unknown", "NOASSERTION"].includes(id)) return "Unknown";
-  if (/^GPL-/.test(id)) return "GPL";
+  if (/^(A?GPL|LGPL)-/.test(id)) return "GPL";
   if (/^BSD-/.test(id)) return "BSD";
   return ["MIT", "Apache-2.0"].includes(id) ? id : "Other";
 }
@@ -28,9 +37,35 @@ export async function POST(request: NextRequest) {
       throw new Failure("Use a text query.");
     const query = typeof b.query === "string" ? b.query.trim() : "";
     if (query.length > 500) throw new Failure("Use at most 500 characters.");
-    const terms = extractTerms(query);
+    const terms = extractTerms(
+      /[\u0900-\u097F]/.test(query) ? keywords(query) : query,
+    );
     if (b.id !== undefined) {
       const repo = await getRepository(b.id);
+      if (b.releases) {
+        const releases = (await github(
+          "repos/" + repo.full_name + "/releases?per_page=12",
+        )) as {
+          tag_name: string;
+          published_at: string;
+          html_url: string;
+          draft: boolean;
+        }[];
+        return NextResponse.json({
+          releases: releases
+            .filter(
+              (r) =>
+                !r.draft &&
+                r.published_at &&
+                r.html_url?.startsWith("https://github.com/"),
+            )
+            .map((r) => ({
+              tag: r.tag_name,
+              date: r.published_at.slice(0, 10),
+              url: r.html_url,
+            })),
+        });
+      }
       if (b.readme) {
         const path = "repos/" + b.id;
         const file = (await github(path + "/readme")) as {
@@ -40,6 +75,8 @@ export async function POST(request: NextRequest) {
         if (typeof file?.content !== "string" || file.encoding !== "base64")
           throw new Failure("Preview unavailable. Read on GitHub.", 502);
         return NextResponse.json({
+          path: (file as { path?: string }).path,
+          branch: repo.default_branch,
           text: Buffer.from(file.content, "base64")
             .toString("utf8")
             .slice(0, 40000),
@@ -53,12 +90,14 @@ export async function POST(request: NextRequest) {
     for (const [key, choices] of Object.entries({
       ...filters,
       period: periods,
+      goal: goals,
     })) {
       if (b[key] !== undefined && b[key] !== "" && !choices.includes(b[key]))
         throw new Failure("Invalid " + key + ". Reset filters.");
     }
     const { period, language, license, topic, status, stars, sort } = b;
-    const days = period ? [1, 7, 30][periods.indexOf(period)] : 0;
+    const gems = period === rising;
+    const days = gems ? 90 : period ? [1, 7, 30][periods.indexOf(period)] : 0;
     const pushed = Math.min(
       Number(b.updated) || Infinity,
       status === "Recently Updated" ? 7 : Infinity,
@@ -71,10 +110,15 @@ export async function POST(request: NextRequest) {
       "is:public",
       "fork:false",
       "archived:" + (status === "Archived"),
-      days && "created:>=" + since(days),
-      isFinite(pushed) && "pushed:>=" + since(pushed),
-      topic && "topic:" + topic,
-      stars && "stars:>=" + stars,
+      days &&
+        (gems
+          ? "created:" + since(90) + ".." + since(30)
+          : "created:>=" + since(days)),
+      isFinite(pushed) &&
+        "pushed:>=" + since(b.hidden === "1" ? Math.min(pushed, 90) : pushed),
+
+      b.hidden === "1" ? "stars:10..500" : stars && "stars:>=" + stars,
+      b.hidden === "1" && !isFinite(pushed) && "pushed:>=" + since(90),
       languages.includes(language) && "language:" + language,
       ["MIT", "Apache-2.0"].includes(license) &&
         "license:" + license.toLowerCase(),
@@ -83,16 +127,39 @@ export async function POST(request: NextRequest) {
       .join(" ");
     if (
       !terms.length &&
+      b.hidden !== "1" &&
       !days &&
       !topic &&
       !language &&
       !stars &&
       !license &&
+      !b.goal &&
       !b.updated &&
       !status
     )
       throw new Failure("Describe a project or choose a filter.");
-    const searches = terms.length ? createSearchQueries(terms) : [""];
+    const base = terms.length ? createSearchQueries(terms) : [""];
+    const variants = topic
+      ? [topic, ...(Object.hasOwn(aliases, topic) ? aliases[topic] : [])]
+      : [];
+    const searches = topic
+      ? variants.map((t) => base[0] + " topic:" + t)
+      : base;
+    const selection = curated.filter(
+      (c) =>
+        c.category === topic &&
+        b.hidden !== "1" &&
+        !period &&
+        !query &&
+        !stars &&
+        !language &&
+        !license &&
+        !status &&
+        !b.updated,
+    );
+    const picks = Promise.allSettled(
+      selection.map((c) => getRepository(c.repo)),
+    );
     const order = days
       ? "stars"
       : sort === "Most Forks"
@@ -128,10 +195,29 @@ export async function POST(request: NextRequest) {
       if (response.value.incomplete) partial = true;
       for (const r of response.value.items) unique.set(r.id, r);
     }
-    if (responses.every((x) => x.status === "rejected"))
+    for (const p of await picks)
+      if (p.status === "fulfilled" && !p.value.archived && !p.value.fork)
+        unique.set(p.value.id, p.value);
+    if (!unique.size && responses.every((x) => x.status === "rejected"))
       throw responses[0].reason;
     const results = [...unique.values()]
-      .map((r, i) => result(r, terms, i))
+      .map((r, i) => ({
+        ...result(r, terms, i),
+        curated: curated.some(
+          (c) => c.repo.toLowerCase() === r.full_name.toLowerCase(),
+        ),
+      }))
+      .filter((r) =>
+        b.goal === goals[1]
+          ? r.documentation >= 50 && !r.archived
+          : b.goal === goals[2]
+            ? r.maintenance === "Active" && r.documentation >= 50
+            : b.goal === goals[3]
+              ? r.category === "Permissive"
+              : b.goal === goals[4]
+                ? r.hints.includes("Self-hostable")
+                : true,
+      )
       .filter(
         (r) =>
           (language !== "Other" || !languages.includes(r.language ?? "")) &&
@@ -146,8 +232,11 @@ export async function POST(request: NextRequest) {
             ? Date.parse(b.pushed) - Date.parse(a.pushed)
             : sort === "Best Match"
               ? 0
-              : (b.openscout_score ?? 0) - (a.openscout_score ?? 0),
+              : (b.openscout_score ?? b.health) -
+                (a.openscout_score ?? a.health),
     );
+    if (selection.length && (!sort || sort === "Best Match"))
+      results.sort((a, b) => Number(b.curated) - Number(a.curated));
     const page = results
       .slice(0, b.sort || days || topic ? 30 : 10)
       .map((r, i) => ({ ...r, rank: i + 1 }));

@@ -20,7 +20,9 @@ import {
   Github,
 } from "lucide-react";
 import { validId } from "./filters";
+import { Stack } from "./share";
 const initial = {
+  stack: [] as string[],
   compare: [] as string[],
   saved: [] as string[],
   recent: [] as string[],
@@ -29,6 +31,9 @@ const initial = {
 };
 type Key = keyof typeof initial;
 const Context = createContext({
+  setCompare: (ids: string[]) => {
+    void ids;
+  },
   ...initial,
   ready: false,
   notice: (s: string) => {
@@ -40,7 +45,14 @@ const Context = createContext({
   },
 });
 export const useLibrary = () => useContext(Context);
-const limits = { compare: 4, saved: 200, recent: 8, history: 10, theme: 1 };
+const limits = {
+  stack: 4,
+  compare: 4,
+  saved: 200,
+  recent: 8,
+  history: 10,
+  theme: 1,
+};
 const nav = [
   ["/", "Discover", Compass],
   ["/trending", "Trending", TrendingUp],
@@ -93,7 +105,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const change = useCallback(
     (key: Key, id?: string) => {
       const list = data[key];
-      const toggle = ["compare", "saved", "theme"].includes(key);
+      const toggle = ["compare", "saved", "theme", "stack"].includes(key);
       const removing = id && toggle && list.includes(id);
       if (id && toggle && !removing && list.length >= limits[key])
         return notice("Remove an item first. Limit of " + limits[key] + ".");
@@ -122,10 +134,26 @@ export function Shell({ children }: { children: React.ReactNode }) {
     },
     [data, notice],
   );
+  const setCompare = useCallback(
+    (ids: string[]) => {
+      set((prev) => ({ ...prev, compare: ids }));
+      try {
+        localStorage.setItem("scout:compare", JSON.stringify(ids));
+      } catch {
+        notice("Storage unavailable");
+      }
+    },
+    [notice],
+  );
   const light = !!data.theme.length;
   return (
-    <Context.Provider value={{ ...data, change, ready, notice }}>
+    <Context.Provider value={{ ...data, change, ready, notice, setCompare }}>
       <div className={light ? "site light" : "site"}>
+        <div aria-hidden="true" className="ambient">
+          <i />
+          <i />
+          <i />
+        </div>
         <header>
           <div className="wrap bar">
             <Link href="/" className="brand">
@@ -167,22 +195,55 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </header>
-        <main className="wrap">{children}</main>
+        <main
+          className="wrap"
+          onPointerMove={(e) => {
+            const card = (e.target as HTMLElement).closest<HTMLElement>(
+              ".category,.card",
+            );
+            if (!card) return;
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty("--mx", e.clientX - rect.left + "px");
+            card.style.setProperty("--my", e.clientY - rect.top + "px");
+          }}
+        >
+          {children}
+        </main>
         <Suspense fallback={null}>
           <SiteAnalytics />
         </Suspense>
-        <footer className="wrap between">
-          <Link href="/">OpenScout AI</Link>
-          <div className="row footer-links">
-            <Link href="/search">Search</Link>
-            <Link href="/features">Features</Link>
-            <Link href="/methodology">Ranking methodology</Link>
-            <Link href="/about">About</Link>
-            <Link href="/privacy">Privacy</Link>
+        <Stack />
+        <footer className="wrap">
+          <div className="between">
+            <Link href="/">OpenScout AI</Link>
+            <div className="row footer-links">
+              <Link href="/methodology">How Scoring Works</Link>
+              <a href="/feed.xml">RSS Feed</a>
+              <a href="https://github.com/neerajmauryaskills-spec/openscout-ai">
+                GitHub
+              </a>
+              <a href={suggest}>Suggest a Repo</a>
+              <Link href="/privacy">Privacy</Link>
+              <Feedback footer />
+              <a
+                href="https://www.linkedin.com/in/neeraj-m-86032122a/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                LinkedIn
+              </a>
+            </div>
           </div>
-          <a href="mailto:neerajmaurya20052005@gmail.com">
-            Created by Neeraj Maurya
-          </a>
+          <div className="between copyright">
+            <small>
+              © 2026 OpenScout AI. Created by Neeraj Maurya. All rights
+              reserved.
+            </small>
+            <small>
+              Repository names, logos &amp; READMEs belong to their respective
+              GitHub owners.
+            </small>
+          </div>
         </footer>
         <div role="status">
           {toast && <span className="toast">{toast}</span>}
@@ -192,7 +253,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 import { Suspense } from "react";
-import { Feedback } from "./feedback";
+import { Feedback, suggest } from "./feedback";
 import { SiteAnalytics } from "./analytics";
 function Navigation({
   menu,
