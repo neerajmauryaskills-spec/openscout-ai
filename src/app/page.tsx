@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { pageMetadata } from "./site";
+import { metadataFor } from "./site";
+import { StructuredData } from "./structured-data";
+import { categories } from "./categories";
+import { sections, guides, guidePath } from "./guides";
 import {
   Bot,
   BrainCircuit,
@@ -15,41 +18,15 @@ import {
 } from "lucide-react";
 import { SearchBox, Trending, History } from "./discovery";
 import { Results, Method } from "./cards";
-import { topics, languages } from "./filters";
-const categories = [
-  "Artificial Intelligence",
-  "Machine Learning",
-  "Web Development",
-  "Mobile Development",
-  "DevOps",
-  "Cybersecurity",
-  "Data Engineering",
-  "Automation",
-  "Open-Source Tools",
-];
-const descriptions = [
-  "Agents and language models",
-  "Training and inference",
-  "Frameworks and interfaces",
-  "Native and cross-platform apps",
-  "Infrastructure and delivery",
-  "Defensive tools and auditing",
-  "Pipelines and storage",
-  "Scripts and workflows",
-  "Utilities for developers",
-];
-export const metadata = pageMetadata(
-  "/",
-  "Find and compare open-source GitHub projects",
-  "Search GitHub by project idea, filter by language and license, and compare up to four repositories by relevance, activity and community adoption.",
-);
-
+import { languages } from "./filters";
+export const metadata = metadataFor("/");
 export default function Home() {
   return (
     <>
+      <StructuredData />
       <div className="hero">
         <div className="eyebrow">
-          <Sparkles /> GitHub repository intelligence
+          <Sparkles aria-hidden="true" /> GitHub repository intelligence
         </div>
         <h1>
           Discover Open Source.
@@ -57,12 +34,27 @@ export default function Home() {
           <span>Build Something Extraordinary.</span>
         </h1>
         <p>
-          Find, analyze, compare, and explore the best open-source projects for
-          your next big idea.
+          Find and compare open-source GitHub repositories for your next big
+          idea.
         </p>
         <SearchBox hero />
       </div>
       <Trending home />
+      <section>
+        <h2>Developer guides</h2>
+        <div className="grid">
+          {Object.entries(sections).map(([path, label]) => (
+            <div className="panel" key={path}>
+              <h3><Link href={"/" + path}>{label} →</Link></h3>
+              {guides.filter((g) => g.section === path).map((g) => (
+                <p key={g.slug}>
+                  <Link href={guidePath(g)} className="accent">{g.title}</Link>
+                </p>
+              ))}
+            </div>
+          ))}
+        </div>
+      </section>
       <section>
         <h2>Explore by Category</h2>
         <div className="grid">
@@ -80,14 +72,14 @@ export default function Home() {
             <Link
               className="panel row category"
               key={i}
-              href={"/search?topic=" + topics[i] + "&sort=Most+Stars"}
+              href={"/category/" + categories[i].slug}
             >
-              <Icon />
+              <Icon aria-hidden="true" />
               <div className="grow">
-                <strong>{categories[i]}</strong>
-                <small>{descriptions[i]}</small>
+                <strong>{categories[i].name}</strong>
+                <small>{categories[i].summary}</small>
               </div>
-              <ArrowUpRight aria-label="Explore" />
+              <ArrowUpRight aria-hidden="true" />
             </Link>
           ))}
         </div>

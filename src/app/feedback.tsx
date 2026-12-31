@@ -16,15 +16,15 @@ export function Feedback() {
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
       >
-        <MessageSquare />
+        <MessageSquare aria-hidden="true" />
         <span>Feedback</span>
       </button>
       <dialog ref={dialog} aria-labelledby="feedback-title">
         <div className="between">
-          <h2 id="feedback-title">Help improve OpenScout</h2>
+          <strong id="feedback-title">Help improve OpenScout</strong>
           <form method="dialog">
             <button className="bare" aria-label="Close feedback">
-              <X />
+              <X aria-hidden="true" />
             </button>
           </form>
         </div>
@@ -33,11 +33,11 @@ export function Feedback() {
           you got stuck.
         </p>
         <a className="btn" href={issues + "feedback.yml"}>
-          <MessageSquare />
+          <MessageSquare aria-hidden="true" />
           Share feedback on GitHub
         </a>
         <a className="btn" href={issues + "bug.yml"}>
-          <Bug />
+          <Bug aria-hidden="true" />
           Report a bug on GitHub
         </a>
         <p>
@@ -48,7 +48,7 @@ export function Feedback() {
           className="btn"
           href="mailto:neerajmaurya20052005@gmail.com?subject=OpenScout%20feedback"
         >
-          <Mail />
+          <Mail aria-hidden="true" />
           Email Neeraj privately
         </a>
       </dialog>

@@ -1,13 +1,15 @@
 import "./globals.css";
 import { GeistSans } from "geist/font/sans";
 import { Shell } from "./shell";
-const title = "OpenScout AI";
-const description =
-  "Discover public GitHub projects, evaluate repository evidence and compare open-source tools.";
+import { origin, brand } from "./site";
 export const metadata = {
-  title: { default: title, template: "%s · OpenScout AI" },
-  description,
-  openGraph: { title, description, type: "website" },
+  metadataBase: new URL(origin),
+  applicationName: brand,
+  icons: {
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

@@ -39,7 +39,7 @@ export function SearchBox({
   return (
     <>
       <form action="/search" className="searchbox">
-        <Search />
+        <Search aria-hidden="true" />
         <input
           key={q}
           type="search"
@@ -65,14 +65,15 @@ export function SearchBox({
           ))}
         </datalist>
         <button className="primary">
-          {hero ? "Explore Projects" : "Search"} <ArrowRight />
+          {hero ? "Explore Projects" : "Search"}{" "}
+          <ArrowRight aria-hidden="true" />
         </button>
       </form>
       {hero && (
         <div className="chips row">
           {examples.map((t, i) => (
             <Link key={t} href={"/search?q=" + encodeURIComponent(t)}>
-              {!i && <Sparkles />}
+              {!i && <Sparkles aria-hidden="true" />}
               {t}
             </Link>
           ))}
@@ -88,7 +89,7 @@ export function Trending({ home = false }: { home?: boolean }) {
     <section>
       <div className="between">
         <h2>
-          <TrendingUp />
+          <TrendingUp aria-hidden="true" />
           {home
             ? "Trending GitHub Repositories"
             : "Popular recently created repositories"}
@@ -124,7 +125,7 @@ export function Trending({ home = false }: { home?: boolean }) {
       <Results params={{ period, topic }} limit={home ? 3 : 30} />
       {home ? (
         <Link className="more" href="/trending">
-          Trending Repositories <ArrowRight />
+          Trending Repositories <ArrowRight aria-hidden="true" />
         </Link>
       ) : (
         <Method />
@@ -151,7 +152,6 @@ export function SearchPage() {
     params[k] = p.get(k) || (k === "sort" ? "Best Match" : "");
   return (
     <>
-      <h1>Explore projects</h1>
       <SearchBox q={query} />
       <div className="dashboard">
         <button
@@ -160,7 +160,7 @@ export function SearchPage() {
           aria-controls="filters"
           onClick={() => setExpanded(!expanded)}
         >
-          <SlidersHorizontal />
+          <SlidersHorizontal aria-hidden="true" />
           {expanded ? "Hide filters" : "Show filters"}
         </button>
         <form
@@ -169,9 +169,9 @@ export function SearchPage() {
           action="/search"
           key={p.toString()}
         >
-          <h3>
-            <SlidersHorizontal /> Filters
-          </h3>
+          <h2>
+            <SlidersHorizontal aria-hidden="true" /> Filters
+          </h2>
           <input type="hidden" name="q" value={query} />
           {Object.entries(filters).map(([k, values]) => (
             <label key={k}>
@@ -213,7 +213,7 @@ export function SearchPage() {
                 notice("Copy the address from your browser.")
               }
             >
-              <Link2 />
+              <Link2 aria-hidden="true" />
               Copy URL
             </button>
           </div>

@@ -1,16 +1,27 @@
 import { Suspense } from "react";
-import { SearchPage } from "../discovery";
+import { SearchBox, SearchPage } from "../discovery";
 import { Skeleton } from "../cards";
-import { pageMetadata } from "../site";
-export const metadata = pageMetadata(
-  "/search",
-  "Search GitHub repositories",
-  "Find open-source projects by language, topic, stars, license and recent activity. Review matching terms and README previews.",
-);
+import { metadataFor } from "../site";
+export const metadata = metadataFor("/search");
 export default function Page() {
   return (
-    <Suspense fallback={<Skeleton />}>
-      <SearchPage />
-    </Suspense>
+    <>
+      <h1>Search GitHub repositories</h1>
+      <p className="intro">
+        Describe what you want to build or filter by topic, language and
+        license. Try a stack like “React dashboard” and check which terms match
+        each project.
+      </p>
+      <Suspense
+        fallback={
+          <>
+            <SearchBox />
+            <Skeleton />
+          </>
+        }
+      >
+        <SearchPage />
+      </Suspense>
+    </>
   );
 }

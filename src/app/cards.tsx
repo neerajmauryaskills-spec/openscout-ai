@@ -13,7 +13,7 @@ import {
   Clock,
 } from "lucide-react";
 import { useLibrary } from "./shell";
-import type { Repo } from "./api/search/route";
+import type { Repo } from "./api/search/github";
 export type { Repo };
 type Reply = {
   results: Repo[];
@@ -158,7 +158,7 @@ export function Card({
           unoptimized
           width={42}
           height={42}
-          alt=""
+          alt={owner + " GitHub avatar"}
           src={"https://github.com/" + owner + ".png?size=84"}
         />
         <div className="grow">
@@ -169,11 +169,17 @@ export function Card({
         </div>
         <button
           className="bare"
+          aria-label={
+            stored ? "Remove " + id + " from saved projects" : "Save " + id
+          }
           title={stored ? "Remove saved repository" : "Save"}
           aria-pressed={stored}
           onClick={() => change("saved", id)}
         >
-          <Bookmark fill={stored ? "currentColor" : "none"} />
+          <Bookmark
+            aria-hidden="true"
+            fill={stored ? "currentColor" : "none"}
+          />
         </button>
       </div>
       <p className={detail ? "" : "clamp"}>
@@ -190,21 +196,21 @@ export function Card({
           {r.language || "Unknown"}
         </span>
         <span title="Stars">
-          <Star />
+          <Star role="img" aria-label="Stars" />
           {r.stars.toLocaleString("en-US")}
         </span>
         <span title="Forks">
-          <GitFork />
+          <GitFork role="img" aria-label="Forks" />
           {r.forks.toLocaleString("en-US")}
         </span>
       </div>
       <div className="row stats">
         <span>
-          <Scale />
+          <Scale role="img" aria-label="License" />
           {r.license}
         </span>
         <span>
-          <Clock />
+          <Clock aria-hidden="true" />
           Updated {r.updated.slice(0, 10)}
         </span>
       </div>
@@ -214,15 +220,19 @@ export function Card({
       <div className="row actions">
         {!detail && (
           <Link href={href}>
-            View Details <ArrowUpRight />
+            View Details <ArrowUpRight aria-hidden="true" />
           </Link>
         )}
         <button aria-pressed={selected} onClick={() => change("compare", id)}>
-          <GitCompare />
+          <GitCompare aria-hidden="true" />
           {selected ? "Remove" : "Compare"}
         </button>
-        <a href={r.github_url} title="View on GitHub">
-          <Github />
+        <a
+          href={r.github_url}
+          aria-label={"View " + id + " on GitHub"}
+          title="View on GitHub"
+        >
+          <Github aria-hidden="true" />
           {detail ? "View on GitHub" : null}
         </a>
       </div>

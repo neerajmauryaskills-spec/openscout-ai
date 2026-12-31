@@ -130,7 +130,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <div className="wrap bar">
             <Link href="/" className="brand">
               <span className="mark">
-                <Compass size={24} />
+                <Compass aria-hidden="true" size={24} />
               </span>
               OpenScout <em>AI</em>
             </Link>
@@ -144,13 +144,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 aria-label="Toggle color theme"
                 onClick={() => change("theme", "light")}
               >
-                {light ? <Moon /> : <Sun />}
+                {light ? (
+                  <Moon aria-hidden="true" />
+                ) : (
+                  <Sun aria-hidden="true" />
+                )}
               </button>
               <a
                 className="btn source"
                 href="https://github.com/neerajmauryaskills-spec/openscout-ai"
               >
-                <Github /> GitHub
+                <Github aria-hidden="true" /> GitHub
               </a>
               <button
                 className="mobile"
@@ -158,7 +162,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 aria-expanded={menu}
                 onClick={() => open(!menu)}
               >
-                <Menu />
+                <Menu aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -168,7 +172,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <SiteAnalytics />
         </Suspense>
         <footer className="wrap between">
-          <strong>OpenScout AI</strong>
+          <Link href="/">OpenScout AI</Link>
+          <div className="row footer-links">
+            <Link href="/search">Search</Link>
+            <Link href="/features">Features</Link>
+            <Link href="/methodology">Ranking methodology</Link>
+            <Link href="/about">About</Link>
+            <Link href="/privacy">Privacy</Link>
+          </div>
           <a href="mailto:neerajmaurya20052005@gmail.com">
             Created by Neeraj Maurya
           </a>
@@ -205,7 +216,7 @@ function Navigation({
           }
           href={href}
         >
-          <Icon />
+          <Icon aria-hidden="true" />
           {label}
           {href === "/compare" && data.compare.length > 0 && (
             <b>{data.compare.length}</b>

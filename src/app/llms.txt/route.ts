@@ -1,0 +1,48 @@
+import { categories } from "../categories";
+import { guides, guidePath } from "../guides";
+import { brand, origin, pages } from "../site";
+
+function link(path: keyof typeof pages, label: string) {
+  return `- [${label}](${origin}${path}): ${pages[path][1]}`;
+}
+
+export function GET() {
+  const index = [
+    `# ${brand}`,
+    "",
+    "> OpenScout AI is a free web tool for discovering public GitHub repositories and comparing up to four projects against the same requirements.",
+    "",
+    "The OpenScout Score measures query fit using public repository metadata. A keyword match alone cannot confirm that a project implements a feature. Check the original repository for current code and license terms.",
+    "",
+    "## Finding and comparing repositories",
+    "",
+    link("/", "OpenScout AI"),
+    link("/search", "Search GitHub repositories"),
+    link("/compare", "Compare repositories"),
+    link("/methodology", "Scoring formula and worked example"),
+    link("/trending", "Trending projects"),
+    link("/features", "Features"),
+    "",
+    "## Alternatives, comparisons and rankings",
+    "",
+    link("/alternatives", "Open-source alternatives"),
+    link("/best", "Best projects by task"),
+    ...guides.map((g) => `- [${g.title}](${origin}${guidePath(g)}): ${g.description}`),
+    "",
+    "## Category guides",
+    "",
+    ...categories.map(
+      ({ name, slug, guide }) =>
+        `- [${name}](${origin}/category/${slug}): ${guide}`,
+    ),
+    "",
+    "## Optional",
+    "",
+    link("/about", "About OpenScout AI"),
+    link("/privacy", "Privacy"),
+    "",
+  ];
+  return new Response(index.join("\n"), {
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
+}
