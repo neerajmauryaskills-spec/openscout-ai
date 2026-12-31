@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useLibrary } from "./shell";
 import {
+  Avatar,
+  verdict,
   Card,
   Method,
   Results,
@@ -12,14 +14,23 @@ import {
   useResults,
   type Repo,
 } from "./cards";
+import { Reality, ReadmeSummary } from "./checks";
+import { ReadmeBody } from "./readme";
+import { Copy, promptFor } from "./share";
 import { validId } from "./filters";
 function Readme({ id }: { id: string }) {
   const { state, data } = useResults({ id, readme: true });
   return (
     state || (
       <>
-        <p>Plain text preview · first 40,000 characters</p>
-        <pre>{data?.text || "Empty README"}</pre>
+        <p>README · up to 40,000 characters</p>
+        <ReadmeSummary text={data?.text || ""} />
+        <ReadmeBody
+          id={id}
+          branch={data?.branch}
+          path={data?.path}
+          text={data?.text || "Empty README"}
+        />
       </>
     )
   );
@@ -27,11 +38,14 @@ function Readme({ id }: { id: string }) {
 export function Repository({ initial }: { initial: Repo | null }) {
   const params = useParams<{ owner: string; repo: string }>();
   const id = params.owner + "/" + params.repo;
-  const query = useSearchParams().get("q") || "";
+  const search = useSearchParams();
+  const query = search.get("q") || "";
   const { state, data } = useResults(initial ? null : { id, query });
   const r = initial ?? data?.results?.[0];
   const { ready, change, recent } = useLibrary();
-  const [tab, set] = useState("Overview");
+  const [tab, set] = useState(
+    search.get("alternatives") === "1" ? "Similar Projects" : "Overview",
+  );
   useEffect(() => {
     if (ready && r && recent[0] !== r.repository)
       change("recent", r.repository);
@@ -40,6 +54,7 @@ export function Repository({ initial }: { initial: Repo | null }) {
   return (
     <>
       <Card r={r} detail query={query} />
+      <Reality r={r} />
       <div className="chips row">
         {["Overview", "README", "Analysis", "Similar Projects"].map((t) => (
           <button key={t} aria-pressed={tab === t} onClick={() => set(t)}>
@@ -58,7 +73,7 @@ export function Repository({ initial }: { initial: Repo | null }) {
           <a href={r.github_url}>{r.github_url}</a>
         </div>
       ) : tab === "README" ? (
-        <Readme id={r.repository} />
+        <Readme key={r.repository} id={r.repository} />
       ) : tab === "Analysis" ? (
         <div className="panel">
           <h2>OpenScout analysis</h2>
@@ -77,15 +92,20 @@ export function Repository({ initial }: { initial: Repo | null }) {
           ))}
         </div>
       ) : (
+        <p>Explore similar projects below.</p>
+      )}
+      <section id="alternatives">
+        <h2>Alternatives to {r.repository.split("/")[1]}</h2>
         <Results
-          omit={id}
+          limit={tab === "Similar Projects" ? 12 : 3}
+          omit={r.repository}
           params={
             r.topics.length
-              ? { topic: r.topics[0], sort: "Most Stars" }
+              ? { query: r.topics[0], sort: "Most Stars" }
               : { query: r.language || r.repository.split("/")[1] }
           }
         />
-      )}
+      </section>
       <Method />
       <p>
         Popularity and activity cannot establish security or production
@@ -109,13 +129,58 @@ function SavedItem({ id }: { id: string }) {
     </div>
   );
 }
+const folders = [
+  "Instagram Finds",
+  "Cybersecurity",
+  "Next Project",
+  "Hackathon",
+];
+type Notes = Record<string, { folder: string; note: string }>;
 export function Saved() {
-  const { ready, saved } = useLibrary();
+  const { ready, saved: ids, notice } = useLibrary();
+  const [notes, update] = useState<Notes>({});
+  const [folder, choose] = useState("");
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem("scout:notes") || "{}");
+      if (stored && typeof stored === "object")
+        queueMicrotask(() => update(stored));
+    } catch {
+      notice("Could not read saved notes");
+    }
+  }, [notice]);
+  const saved = ids.filter((id) => !folder || notes[id]?.folder === folder);
+  function edit(id: string, field: string, value: string) {
+    const next = {
+      ...notes,
+      [id]: { ...(notes[id] ?? { folder: "", note: "" }), [field]: value },
+    };
+    update(next);
+    try {
+      localStorage.setItem("scout:notes", JSON.stringify(next));
+    } catch {
+      notice("Notes will only last this visit");
+    }
+  }
   const [offset, set] = useState(0);
   const start = offset >= saved.length ? 0 : offset;
   return (
     <>
       <p>Stored in this browser. Repository details refresh from GitHub.</p>
+      <div className="row chips">
+        {["", ...folders].map((f) => (
+          <button
+            key={f}
+            aria-pressed={f === folder}
+            onClick={() => {
+              choose(f);
+              set(0);
+            }}
+          >
+            {f || "All folders"}
+          </button>
+        ))}
+      </div>
       {!ready ? (
         <Skeleton />
       ) : !saved.length ? (
@@ -124,7 +189,28 @@ export function Saved() {
         <>
           <div className="grid">
             {saved.slice(start, start + 3).map((id) => (
-              <SavedItem id={id} key={id} />
+              <div key={id}>
+                <SavedItem id={id} />
+                <div className="panel note">
+                  <select
+                    aria-label={"Folder for " + id}
+                    value={notes[id]?.folder || ""}
+                    onChange={(e) => edit(id, "folder", e.target.value)}
+                  >
+                    <option value="">No folder</option>
+                    {folders.map((f) => (
+                      <option key={f}>{f}</option>
+                    ))}
+                  </select>
+                  <input
+                    aria-label={"Personal note for " + id}
+                    placeholder="Add a private note…"
+                    maxLength={240}
+                    value={notes[id]?.note || ""}
+                    onChange={(e) => edit(id, "note", e.target.value)}
+                  />
+                </div>
+              </div>
             ))}
           </div>
           <div className="row">
@@ -161,8 +247,10 @@ const rows: [string, (r: Repo) => string | number][] = [
   ["Last push", (r) => r.pushed.slice(0, 10)],
   ["Archived", (r) => (r.archived ? "Yes" : "No")],
   ["Topics", (r) => r.topics.join(", ") || "None"],
-  ["OpenScout Score", (r) => score(r.openscout_score)],
-  ["Relevance Score", (r) => score(r.relevance)],
+  ["Repo Health", (r) => r.health],
+  ["Maintenance", (r) => r.maintenance],
+  ["License category", (r) => r.category],
+  ["Pick this if…", verdict],
   ["Activity signal", (r) => score(r.activity)],
   ["Community signal", (r) => score(r.community)],
   [
@@ -177,10 +265,12 @@ export function Matrix({
   ids,
   query,
   byStars = false,
+  share = false,
 }: {
   ids: string[];
   query: string;
   byStars?: boolean;
+  share?: boolean;
 }) {
   const a = useResults({ id: ids[0], query }),
     b = useResults({ id: ids[1], query }),
@@ -203,6 +293,25 @@ export function Matrix({
         )}
       </>
     );
+  const markdown = () =>
+    [
+      "| Repo | Health | Fit | License | Status | Stars | Last Updated |",
+      "| --- | --- | --- | --- | --- | --- | --- |",
+      ...repos.map(
+        (r) =>
+          "| " +
+          [
+            r.repository,
+            r.health,
+            r.relevance ?? "—",
+            r.license,
+            r.maintenance,
+            r.stars,
+            r.updated.slice(0, 10),
+          ].join(" | ") +
+          " |",
+      ),
+    ].join("\n");
   const best = (f: (r: Repo) => number) =>
     repos
       .filter((r) => f(r) === Math.max(...repos.map(f)))
@@ -210,12 +319,22 @@ export function Matrix({
       .join(", ");
   return (
     <>
+      {share && (
+        <div className="row chips">
+          <Copy label="Copy Share Link" text={() => location.href} />
+          <Copy label="Copy Markdown Table" text={markdown} />
+          <Copy
+            label="Copy Starter Prompt"
+            text={() => promptFor(ids, query)}
+          />
+        </div>
+      )}
       <div className="grid">
         {[
           [
             "Strongest match · term coverage",
             repos[0].relevance === null
-              ? "Not evaluated"
+              ? "Add a goal to measure fit"
               : best((r) => r.relevance ?? 0),
           ],
           ["Community adoption · most stars", best((r) => r.stars)],
@@ -230,6 +349,27 @@ export function Matrix({
           </div>
         ))}
       </div>
+      <details>
+        <summary>Stack compatibility checks</summary>
+        <p>
+          {repos.some((r) => r.archived)
+            ? "Includes an archived project. Review maintenance risk."
+            : "No archived repositories in this selection."}
+        </p>
+        <p>
+          {new Set(repos.map((r) => r.language)).size > 1
+            ? "Multiple languages. Plan how components exchange data."
+            : "Check runtime versions and dependencies for conflicts."}
+        </p>
+        <p>
+          Runtime hints ·{" "}
+          {[...new Set(repos.flatMap((r) => r.tools))].join(", ") || "Unknown"}.{" "}
+          {repos.some((r) => r.category !== "Permissive")
+            ? "Review license terms for combined use."
+            : ""}{" "}
+          Build compatibility is unverified.
+        </p>
+      </details>
       <div className="scroll" tabIndex={0} aria-label="Comparison table">
         <table>
           <thead>
@@ -237,6 +377,7 @@ export function Matrix({
               <th>Repository</th>
               {repos.map((r) => (
                 <th key={r.repository}>
+                  <Avatar r={r} />
                   <Link
                     href={
                       "/repository/" +
@@ -255,6 +396,14 @@ export function Matrix({
             </tr>
           </thead>
           <tbody>
+            {repos[0].relevance !== null && (
+              <tr>
+                <th scope="row">Requirement Fit</th>
+                {repos.map((r) => (
+                  <td key={r.repository}>{score(r.relevance)}</td>
+                ))}
+              </tr>
+            )}
             {rows.map(([name, get]) => (
               <tr key={name}>
                 <th scope="row">{name}</th>
@@ -283,9 +432,43 @@ export function Matrix({
   );
 }
 export function Compare() {
-  const { ready, compare, change, notice, history } = useLibrary();
-  const [q, set] = useState<string | null>(null);
-  const query = q ?? history[0] ?? "";
+  const { ready, compare: stored, setCompare, notice, history } = useLibrary();
+  const p = useSearchParams();
+  const raw = p.get("repos");
+  const compare =
+    raw === null
+      ? stored
+      : raw
+          .split(",")
+          .filter(validId)
+          .filter(
+            (s, i, a) =>
+              a.findIndex((v) => v.toLowerCase() === s.toLowerCase()) === i,
+          )
+          .slice(0, 4);
+  const query = (p.get("goal") ?? (raw === null ? history[0] : "") ?? "").slice(
+    0,
+    500,
+  );
+  const url = (ids: string[], q: string) =>
+    "/compare?repos=" + ids.join(",") + "&goal=" + encodeURIComponent(q);
+  const target = url(compare, query);
+  const encoded = compare.join(",");
+  useEffect(() => {
+    if (!ready) return;
+    if (stored.join(",") !== encoded)
+      setCompare(encoded ? encoded.split(",") : []);
+    if (location.pathname + location.search !== target)
+      window.history.replaceState(null, "", target);
+  }, [target, ready, encoded, setCompare, stored]);
+  function change(key: "compare", id?: string) {
+    const ids = !id
+      ? []
+      : compare.includes(id)
+        ? compare.filter((v) => v !== id)
+        : [...compare, id].slice(0, 4);
+    window.history.replaceState(null, "", url(ids, query));
+  }
   return (
     <>
       <form
@@ -330,7 +513,14 @@ export function Compare() {
             className="row"
             onSubmit={(e) => {
               e.preventDefault();
-              set(String(new FormData(e.currentTarget).get("q")).trim());
+              window.history.replaceState(
+                null,
+                "",
+                url(
+                  compare,
+                  String(new FormData(e.currentTarget).get("q")).trim(),
+                ),
+              );
             }}
           >
             <input
@@ -343,7 +533,7 @@ export function Compare() {
             />
             <button className="primary">Evaluate</button>
           </form>
-          <Matrix ids={compare} query={query} />
+          <Matrix share ids={compare} query={query} />
         </>
       )}
     </>

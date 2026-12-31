@@ -6,7 +6,7 @@ export default function Privacy() {
     <article className="guide">
       <h1>OpenScout AI privacy and search data</h1>
       <p>
-        Last updated 27 December 2026. You can search without an account. Keep
+        Last updated 31 December 2026. You can search without an account. Keep
         passwords, API keys, private code and confidential requirements out of
         the search box.
       </p>
@@ -14,8 +14,10 @@ export default function Privacy() {
       <p>
         Search terms and filters appear in URLs, browser history and links you
         share. Our server sends derived keywords and filters to GitHub to find
-        public repositories. Opening a project can also request metadata, an
-        avatar and a README from GitHub.
+        public repositories. Comparison links include repository IDs and the
+        goal. If you enable voice input, your browser may send audio to its
+        speech service. README images can contact external hosts. Opening a
+        project can also request metadata, an avatar and a README from GitHub.
       </p>
       <p>
         The app does not sell searches, send them to a language model for
@@ -23,13 +25,21 @@ export default function Privacy() {
         GitHub responses for five minutes. Hosting and API providers may process
         IP addresses, request paths and other technical logs.
       </p>
+      <h2>Voice search</h2>
+      <p>
+        When you choose Hindi or English, your browser may use its speech
+        provider. Auto mode downloads Whisper Base and its runtime from Hugging
+        Face and jsDelivr. Audio in Auto stays on your device. Recognized text
+        is used like a typed query and may appear in a URL or history.
+      </p>
       <h2>Data kept in this browser</h2>
       <p>
         Local storage holds your theme, search history, recent repository IDs,
-        saved projects and comparison choices. Use Clear in the history sections
-        on the <Link href="/">homepage</Link>, remove individual bookmarks under{" "}
-        <Link href="/saved">Saved</Link>, or clear site data in your browser to
-        remove all these preferences. This does not clear browser history.
+        saved projects, folders, personal notes, stack and comparison choices.
+        Use Clear in the history sections on the <Link href="/">homepage</Link>,
+        remove individual bookmarks under <Link href="/saved">Saved</Link>, or
+        clear site data in your browser to remove all these preferences. This
+        does not clear browser history.
       </p>
       <h2>Analytics and feedback</h2>
       <p>

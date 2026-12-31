@@ -98,4 +98,26 @@ export const categories = [
       "Try the smallest documented workflow in a clean project. Check that configuration can be shared across machines and that CI runs without interactive prompts.",
     queries: ["code formatter", "terminal tools"],
   },
+  {
+    slug: "ai-agents",
+    name: "AI Agents",
+    summary: "Coding agents and MCP",
+    title: "AI Coding Agents and MCP Tools on GitHub",
+    description:
+      "Compare open-source coding agents and MCP tools on GitHub. Review Claude and Codex integrations, check model requirements and inspect permission controls.",
+    guide:
+      "Which actions require approval? Review access to files and connected tools before running an agent.",
+    queries: ["claude", "codex", "mcp"],
+  },
+  {
+    slug: "rag",
+    name: "Retrieval and RAG",
+    summary: "PDF chat and document search",
+    title: "GitHub RAG Projects for PDF Chat and Search",
+    description:
+      "Find retrieval and PDF chat projects on GitHub. Check supported document formats, embedding models, citations and local deployment options before choosing.",
+    guide:
+      "Can you trace an answer to the correct page? Try a document with tables and verify the quoted passages.",
+    queries: ["pdf chat", "document retrieval"],
+  },
 ] as const;

@@ -1,3 +1,4 @@
+import curated from "../../../data/curated.json";
 import { categories } from "../categories";
 import { guides, guidePath } from "../guides";
 import { brand, origin, pages } from "../site";
@@ -12,7 +13,7 @@ export function GET() {
     "",
     "> OpenScout AI is a free web tool for discovering public GitHub repositories and comparing up to four projects against the same requirements.",
     "",
-    "The OpenScout Score measures query fit using public repository metadata. A keyword match alone cannot confirm that a project implements a feature. Check the original repository for current code and license terms.",
+    "Repo Health summarizes activity, documentation signals, license, stars and archive status. Requirement Fit measures keyword coverage in GitHub metadata. A keyword match alone cannot confirm that a project implements a feature. Check the original repository for current code and license terms.",
     "",
     "## Finding and comparing repositories",
     "",
@@ -27,13 +28,29 @@ export function GET() {
     "",
     link("/alternatives", "Open-source alternatives"),
     link("/best", "Best projects by task"),
-    ...guides.map((g) => `- [${g.title}](${origin}${guidePath(g)}): ${g.description}`),
+    ...guides.map(
+      (g) => `- [${g.title}](${origin}${guidePath(g)}): ${g.description}`,
+    ),
     "",
     "## Category guides",
     "",
     ...categories.map(
       ({ name, slug, guide }) =>
         `- [${name}](${origin}/category/${slug}): ${guide}`,
+    ),
+    "",
+    "## Curated repositories",
+    "",
+    ...curated.map(
+      (c) =>
+        "- [" +
+        c.repo +
+        "](" +
+        origin +
+        "/repository/" +
+        c.repo +
+        "): " +
+        c.description,
     ),
     "",
     "## Optional",

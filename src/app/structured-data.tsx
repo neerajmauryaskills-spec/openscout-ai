@@ -41,12 +41,12 @@ const graph = {
     },
   ],
 };
-export function StructuredData() {
+export function StructuredData({ value = graph }: { value?: object }) {
   return (
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(graph).replace(/</g, "\\u003c"),
+        __html: JSON.stringify(value).replace(/</g, "\\u003c"),
       }}
     />
   );

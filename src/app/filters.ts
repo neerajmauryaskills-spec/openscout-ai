@@ -19,6 +19,8 @@ export const topics = [
   "developer-tools",
   "data-science",
   "ai",
+  "ai-agents",
+  "rag",
 ];
 export const filters: Record<string, string[]> = {
   language: [...languages, "Other"],
@@ -38,4 +40,23 @@ export const filters: Record<string, string[]> = {
 export const validId = (id: unknown): id is string =>
   typeof id === "string" &&
   /^[\w-]{1,100}\/(?!\.{1,2}$)[\w.-]{1,100}$/.test(id);
-export const periods = ["Today", "This Week", "This Month"];
+export const rising = "Rising Gems (30–90d)";
+export const periods = ["Today", "This Week", "This Month", rising];
+export const goals = [
+  "All Goals",
+  "College / Portfolio",
+  "Hackathon MVP",
+  "Commercial / SaaS",
+  "Self-Hosted",
+];
+export const aliases: Record<string, string[]> = {
+  cybersecurity: [
+    "security",
+    "pentest",
+    "osint",
+    "infosec",
+    "vulnerability-scanner",
+  ],
+  "ai-agents": ["claude", "codex", "mcp", "coding-agent", "ai-agent"],
+  rag: ["retrieval-augmented-generation"],
+};

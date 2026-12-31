@@ -1,0 +1,20 @@
+[
+  {
+    "repo": "Aider-AI/aider",
+    "category": "ai-agents",
+    "date": "2026-12-31",
+    "description": "Review AI-assisted changes as Git commits in the terminal."
+  },
+  {
+    "repo": "OWASP/CheatSheetSeries",
+    "category": "cybersecurity",
+    "date": "2026-12-31",
+    "description": "Practical secure development guidance from OWASP."
+  },
+  {
+    "repo": "run-llama/llama_index",
+    "category": "rag",
+    "date": "2026-12-31",
+    "description": "Explore document indexing and retrieval pipelines."
+  }
+]

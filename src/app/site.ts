@@ -41,7 +41,7 @@ export const pages = {
   ],
   "/methodology": [
     "How the GitHub Repository Score Is Calculated",
-    "See how OpenScout AI ranks GitHub repositories using term coverage, activity, documentation signals, stars, license and status, with a worked example.",
+    "Learn how OpenScout AI calculates Repo Health from GitHub metadata and measures Requirement Fit using coverage of search terms, with a worked example.",
   ],
   "/privacy": [
     "Privacy for GitHub Search and Saved Projects",

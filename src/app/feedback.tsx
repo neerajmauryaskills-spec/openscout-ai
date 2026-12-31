@@ -1,25 +1,40 @@
 "use client";
-import { useRef } from "react";
+
 import { Bug, Mail, MessageSquare, X } from "lucide-react";
 
 const issues =
   "https://github.com/neerajmauryaskills-spec/openscout-ai/issues/new?template=";
 
-export function Feedback() {
-  const dialog = useRef<HTMLDialogElement>(null);
+export const suggest =
+  issues + "suggest.yml&title=" + encodeURIComponent("Suggest a repository · ");
+export function Feedback({ footer = false }: { footer?: boolean }) {
+  const button = (
+    <button
+      className={footer ? "foot-btn" : "feedback"}
+      aria-label="Give feedback"
+      title="Give feedback"
+      aria-haspopup="dialog"
+      onClick={() =>
+        document
+          .querySelector<HTMLDialogElement>("#feedback-dialog")
+          ?.showModal()
+      }
+    >
+      {footer ? (
+        "Give Feedback"
+      ) : (
+        <>
+          <MessageSquare aria-hidden="true" />
+          <span>Feedback</span>
+        </>
+      )}
+    </button>
+  );
+  if (footer) return button;
   return (
     <>
-      <button
-        className="feedback"
-        aria-label="Give feedback"
-        title="Give feedback"
-        aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
-      >
-        <MessageSquare aria-hidden="true" />
-        <span>Feedback</span>
-      </button>
-      <dialog ref={dialog} aria-labelledby="feedback-title">
+      {button}
+      <dialog id="feedback-dialog" aria-labelledby="feedback-title">
         <div className="between">
           <strong id="feedback-title">Help improve OpenScout</strong>
           <form method="dialog">
@@ -35,6 +50,9 @@ export function Feedback() {
         <a className="btn" href={issues + "feedback.yml"}>
           <MessageSquare aria-hidden="true" />
           Share feedback on GitHub
+        </a>
+        <a className="btn" href={suggest}>
+          + Suggest Repo
         </a>
         <a className="btn" href={issues + "bug.yml"}>
           <Bug aria-hidden="true" />
