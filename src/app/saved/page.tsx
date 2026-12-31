@@ -1,11 +1,15 @@
 import { Suspense } from "react";
 import { Saved } from "@/app/library";
 import { Skeleton } from "@/app/cards";
-export const metadata = { title: "Saved", robots: { index: false } };
+import { metadataFor } from "../site";
+export const metadata = metadataFor("/saved");
 export default function Page() {
   return (
-    <Suspense fallback={<Skeleton />}>
-      <Saved />
-    </Suspense>
+    <>
+      <h1>Saved GitHub repositories</h1>
+      <Suspense fallback={<Skeleton />}>
+        <Saved />
+      </Suspense>
+    </>
   );
 }

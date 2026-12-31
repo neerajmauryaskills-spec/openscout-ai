@@ -24,12 +24,12 @@ function Readme({ id }: { id: string }) {
     )
   );
 }
-export function Repository() {
+export function Repository({ initial }: { initial: Repo | null }) {
   const params = useParams<{ owner: string; repo: string }>();
   const id = params.owner + "/" + params.repo;
   const query = useSearchParams().get("q") || "";
-  const { state, data } = useResults({ id, query });
-  const r = data?.results?.[0];
+  const { state, data } = useResults(initial ? null : { id, query });
+  const r = initial ?? data?.results?.[0];
   const { ready, change, recent } = useLibrary();
   const [tab, set] = useState("Overview");
   useEffect(() => {
@@ -39,7 +39,6 @@ export function Repository() {
   if (!r) return state;
   return (
     <>
-      <h1>{r.repository}</h1>
       <Card r={r} detail query={query} />
       <div className="chips row">
         {["Overview", "README", "Analysis", "Similar Projects"].map((t) => (
@@ -116,7 +115,6 @@ export function Saved() {
   const start = offset >= saved.length ? 0 : offset;
   return (
     <>
-      <h1>Saved projects</h1>
       <p>Stored in this browser. Repository details refresh from GitHub.</p>
       {!ready ? (
         <Skeleton />
@@ -175,13 +173,22 @@ const rows: [string, (r: Repo) => string | number][] = [
         .join(", ") || "None",
   ],
 ];
-function Matrix({ ids, query }: { ids: string[]; query: string }) {
+export function Matrix({
+  ids,
+  query,
+  byStars = false,
+}: {
+  ids: string[];
+  query: string;
+  byStars?: boolean;
+}) {
   const a = useResults({ id: ids[0], query }),
     b = useResults({ id: ids[1], query }),
     c = useResults(ids[2] ? { id: ids[2], query } : null),
     d = useResults(ids[3] ? { id: ids[3], query } : null);
   const replies = [a, b, c, d].slice(0, ids.length);
   const repos = replies.flatMap((x) => x.data?.results || []);
+  if (byStars) repos.sort((a, b) => b.stars - a.stars);
   if (repos.length !== ids.length)
     return (
       <>
@@ -281,11 +288,6 @@ export function Compare() {
   const query = q ?? history[0] ?? "";
   return (
     <>
-      <h1>Compare projects</h1>
-      <p>
-        Select 2–4 public repositories. Enter one requirement to calculate
-        comparable scores.
-      </p>
       <form
         className="row"
         onSubmit={(e) => {
