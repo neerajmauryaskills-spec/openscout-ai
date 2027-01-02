@@ -5,12 +5,25 @@ import shutil
 import subprocess
 
 
+def has_audio(ffmpeg, path, start):
+    result = subprocess.run([
+        ffmpeg, "-nostdin", "-loglevel", "error", "-protocol_whitelist", "file",
+        "-ss", str(start), "-i", str(path), "-map", "0:a:0",
+        "-frames:a", "1", "-f", "s16le", "pipe:1",
+    ], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    return result.returncode == 0 and bool(result.stdout)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("video", type=Path)
     parser.add_argument("--start", type=int, default=0, help="First second")
     parser.add_argument("--length", type=int, choices=(15, 30, 60), default=15)
     parser.add_argument("--crop", action="store_true", help="Fill the frame by cropping the edges")
+    parser.add_argument("--music", type=Path, help="Local soundtrack to replace video audio")
+    parser.add_argument("--mix", action="store_true", help="Keep original audio under the music")
+    parser.add_argument("--music-start", type=int, default=0)
+    parser.add_argument("--volume", type=int, default=30, help="Music level in percent (1-100)")
     args = parser.parse_args()
     source = args.video.resolve()
     if not source.is_file() or source.suffix.lower() not in {".mov", ".mp4", ".mkv", ".webm", ".m4v"}:
@@ -38,8 +51,26 @@ def main():
     command = [
         ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-n",
         "-protocol_whitelist", "file", "-ss", str(args.start), "-i", str(source),
+    ]
+    audio = "0:a:0?"
+    if args.music:
+        song = args.music.resolve()
+        if not song.is_file() or song.suffix.lower() not in {".mp3", ".wav", ".m4a", ".ogg", ".flac"}:
+            parser.error("Choose a local MP3, WAV, M4A, OGG or FLAC file.")
+        if not 1 <= args.volume <= 100 or args.music_start < 0:
+            parser.error("Use volume 1-100 and a non-negative song start.")
+        if not has_audio(ffmpeg, song, args.music_start):
+            parser.error("Cannot read audio at that song start. Check the file and time.")
+        command += ["-protocol_whitelist", "file", "-ss", str(args.music_start),
+                    "-i", str(song), "-shortest"]
+        graph += f";[1:a:0]volume={args.volume / 100},apad[music]"
+        audio = "[music]"
+        if args.mix and has_audio(ffmpeg, source, args.start):
+            graph += ";[0:a:0][music]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.97:level=0[mixed]"
+            audio = "[mixed]"
+    command += [
         "-t", str(args.length), "-filter_complex", graph,
-        "-map", "[v]", "-map", "0:a:0?", "-map_metadata", "-1",
+        "-map", "[v]", "-map", audio, "-map_metadata", "-1",
         "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart",
         "-abort_on", "empty_output_stream", str(output),

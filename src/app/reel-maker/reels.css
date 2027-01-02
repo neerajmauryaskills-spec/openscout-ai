@@ -10,6 +10,12 @@
 .reel-project summary {font-size:14px;}
 .reel-project pre,.reel-starter pre {white-space:pre-wrap;overflow-wrap:anywhere;}
 #starter {scroll-margin-top:24px;}
+#music {scroll-margin-top:24px;margin-top:32px;}
+#music article {min-width:0;gap:12px;}
+.soundtrack {border-block:1px solid var(--line);padding:16px 0;display:grid;gap:12px;grid-template-columns:minmax(0,1fr);}
+.soundtrack audio {width:100%;}
+.soundtrack input[type=range] {accent-color:var(--cyan);padding-inline:0;}
+.soundtrack input[type=file] {overflow:hidden;text-overflow:ellipsis;}
 .reel-starter {
   display:grid;
   grid-template-columns: minmax(180px,1fr) minmax(0,2.5fr);

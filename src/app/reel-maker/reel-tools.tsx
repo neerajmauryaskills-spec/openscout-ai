@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Captions, Download, Film, Frame, Scissors, Terminal, Video } from "lucide-react";
 import { Copy } from "../share";
@@ -55,9 +55,26 @@ function Starter() {
   const [start, seek] = useState("0");
   const [crop, frame] = useState(false);
   const [python, platform] = useState("py");
-  const valid = /^\d{1,6}$/.test(start);
+  const [track, setTrack] = useState<{url:string; name:string}>();
+  const [error, setError] = useState("");
+  const [offset, setOffset] = useState("0");
+  const [volume, setVolume] = useState("30");
+  const [mode, setMode] = useState("mix");
+  const [limit, setLimit] = useState(Infinity);
+  useEffect(() => () => { if (track) URL.revokeObjectURL(track.url); }, [track]);
+  function choose(file?: File) {
+    const ext = file?.name.match(/\.(mp3|wav|ogg|m4a|flac)$/i)?.[1].toLowerCase();
+    setError(file && !ext ? "Choose MP3, WAV, OGG, M4A or FLAC." : "");
+    setTrack(file && ext ? {url: URL.createObjectURL(file), name: "song."+ext} : undefined);
+    setOffset("0");
+    setLimit(Infinity);
+  }
+  const valid = /^\d{1,6}$/.test(start) && !error &&
+    (!track || (/^\d{1,6}$/.test(offset) && Number(offset)<limit));
   const command = python + ' reel.py "input.mp4" --start ' + Number(start) +
-    " --length " + seconds + (crop ? " --crop" : "");
+    " --length " + seconds + (crop ? " --crop" : "") +
+    (track ? ' --music "' + track.name + '" --music-start ' + Number(offset) +
+      " --volume " + volume + (mode==="mix" ? " --mix" : "") : "");
   return (
     <section className="reel-starter">
       <div className="reel-demo" aria-hidden="true">
@@ -91,7 +108,25 @@ function Starter() {
           <button aria-pressed={crop} onClick={()=>frame(true)}>Center crop</button>
         </div>
         <p>Install <a className="accent" href="https://www.python.org/downloads/">Python 3.9+</a> and <a className="accent" href="https://ffmpeg.org/download.html">FFmpeg</a> with libx264 on your PATH. Extract the ZIP, put <strong>input.mp4</strong> inside and run this in that folder.</p>
-        {valid ? <pre>{command}</pre> : <p role="alert">Enter a whole start time from 0 to 999999 seconds.</p>}
+        <div className="soundtrack">
+          <label>Add your song (optional)
+            <input type="file" accept=".mp3,.wav,.ogg,.m4a,.flac" onChange={e=>choose(e.target.files?.[0])}/>
+          </label>
+          <small>Local preview only. Use music you own or have permission to publish.</small>
+          {track && <>
+            <audio key={track.url} controls src={track.url} aria-label="Song preview"
+              onLoadedMetadata={e=>setLimit(e.currentTarget.duration)}/>
+            <div className="reel-fields">
+              <label>Video audio<select value={mode} onChange={e=>setMode(e.target.value)}>
+                <option value="mix">Keep & mix</option><option value="replace">Replace</option>
+              </select></label>
+              <label>Song start (s)<input inputMode="numeric" maxLength={6} value={offset} onChange={e=>setOffset(e.target.value)}/></label>
+              <label>Music {volume}%<input type="range" min="1" max="100" value={volume} onChange={e=>setVolume(e.target.value)}/></label>
+            </div>
+            <p>Copy the song into the extracted folder as <strong>{track.name}</strong>. Timing and volume apply on export. Short songs play once.</p>
+          </>}
+        </div>
+        {valid ? <pre>{command}</pre> : <p role="alert">{error || "Enter whole seconds from 0 to 999999. Start before the song ends."}</p>}
         <div className="row">
           <a className="btn primary" href="/openscout-reel-kit.zip" download><Download/> Get starter ZIP</a>
           {valid && <Copy label="Copy command" text={()=>command}/>}
@@ -100,6 +135,38 @@ function Starter() {
       </div>
     </section>
   );
+}
+
+function SongCreator() {
+  const [style, setStyle] = useState("Upbeat pop");
+  const [voice, setVoice] = useState("Instrumental");
+  const [topic, setTopic] = useState("");
+  const prompt = [style, voice, topic.trim() || "a fresh start"].join(", ") +
+    ". Open with a catchy two-bar hook, bring in the bass on beat five and end with a clean loop. Original melody." +
+    (voice === "Instrumental" ? " No vocals." : " Write an original chorus for the hook.");
+  return <section id="music">
+    <h2>Create a song for your reel</h2>
+    <div className="discover-list">
+      <article className="reel-project">
+        <h3>AI song prompt</h3>
+        <label>Song idea<input value={topic} maxLength={160} placeholder="A rainy evening in Mumbai" onChange={e=>setTopic(e.target.value)}/></label>
+        <div className="row chips">
+          {["Upbeat pop","Lo-fi","Cinematic","Dance"].map(s=><button key={s} aria-pressed={s===style} onClick={()=>setStyle(s)}>{s}</button>)}
+        </div>
+        <label>Vocals<select value={voice} onChange={e=>setVoice(e.target.value)}>
+          {["Instrumental","Hindi vocals","English vocals","Hinglish vocals"].map(v=><option key={v}>{v}</option>)}
+        </select></label>
+        <pre>{prompt}</pre>
+        <div><Copy label="Copy song prompt" text={()=>prompt}/></div>
+      </article>
+      <article className="reel-project">
+        <h3>Make the track</h3>
+        <p><a className="accent" href="https://github.com/ACE-Music/ACE-Step-1.5" target="_blank" rel="noreferrer">ACE-Step 1.5 ↗</a><br/>Use your prompt as a starting point for AI music. Set the clip length and add your own lyrics for vocals. Requires a model download and compatible hardware. Cloud GPUs can cost extra.</p>
+        <p><a className="accent" href="https://lmms.io/download" target="_blank" rel="noreferrer">LMMS ↗</a><br/>Compose your own beat on desktop with instruments and a piano roll. Export a WAV and select it in the kit below.</p>
+        <a className="btn primary" href="#starter">Add a song to your video ↓</a>
+      </article>
+    </div>
+  </section>;
 }
 
 export function ReelTools() {
@@ -112,7 +179,8 @@ export function ReelTools() {
       {["All tools","Auto cuts","Captions","Edit & export","Desktop","Python"].map(f=>
         <button key={f} aria-pressed={f===filter} onClick={()=>select(f)}>{f}</button>
       )}
-      <a href="#starter">Make a 9:16 clip ↓</a>
+      <a href="#music">Create a song ↓</a>
+      <a href="#starter">Add music &amp; export ↓</a>
     </div>
     <div className="discover-list">
       {matches.map(t=>{
@@ -146,6 +214,7 @@ export function ReelTools() {
         </article>;
       })}
     </div>
+    <SongCreator/>
     <div id="starter"><Starter/></div>
     <Link className="accent" href="/search?q=video%20editing">Explore more video editing repositories →</Link>
   </>;
