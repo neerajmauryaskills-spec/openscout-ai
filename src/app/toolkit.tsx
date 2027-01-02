@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Store, Swords, Layers, Calculator, GraduationCap, Laptop } from "lucide-react";
+import { ArrowUpRight, Store, Swords, Layers, Calculator, GraduationCap, Laptop, Clapperboard } from "lucide-react";
 import "./discovery-tools.css";
 
 const tools = [
@@ -9,6 +9,7 @@ const tools = [
   ["/savings-calculator", "Savings Calculator", "Estimate first-year software costs", Calculator],
   ["/student-projects", "Student Project Hub", "Find a project for your portfolio", GraduationCap],
   ["/compatibility", "Can I Run This?", "Check a repo against your laptop", Laptop],
+  ["/reel-maker", "Reel Maker", "Auto-cut footage, add captions and export vertical video", Clapperboard],
 ] as const;
 
 export function DiscoveryTools() {
@@ -16,9 +17,12 @@ export function DiscoveryTools() {
     <h2>Try without typing</h2>
     <div className="discover-cards">
       {tools.map(([url,title,subtitle,Icon]) => (
-        <Link key={url} href={url}>
+        <Link key={url} href={url} className={url === "/reel-maker" ? "reel-entry" : undefined}>
           <span className="discover-icon"><Icon aria-hidden="true"/></span>
           <span><strong>{title}</strong><small>{subtitle}</small></span>
+          {url === "/reel-maker" && <span className="reel-wave" aria-hidden="true">
+            {Array.from({length: 50}, (_, i) => <i key={i} style={{height: 5 + (i * 13 % 29)}}/>)}
+          </span>}
           <ArrowUpRight aria-hidden="true"/>
         </Link>
       ))}

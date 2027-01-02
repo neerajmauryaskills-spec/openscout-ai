@@ -3,6 +3,10 @@ import type { Metadata } from "next";
 export const origin = "https://www.openscoutai.online";
 export const brand = "OpenScout AI";
 export const pages = {
+  "/reel-maker": [
+    "Free Reel Maker and GitHub Video Editors",
+    "Find free GitHub tools for automatic cuts, subtitles and vertical video. Download source ZIPs or desktop apps and make a 9:16 reel locally with FFmpeg.",
+  ],
   "/store": [
     "Open-Source App Store for Everyday Software",
     "Look up alternatives to Notion, Figma, Postman and more. Compare common tasks, review license information and save GitHub repositories for later.",

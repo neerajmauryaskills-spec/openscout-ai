@@ -44,6 +44,7 @@ test("crawl production HTML, metadata, headings and internal links", async (t) =
     "/build",
     "/student-projects",
     "/store",
+    "/reel-maker",
     "/battle",
     "/savings-calculator",
     "/compatibility",
@@ -92,6 +93,15 @@ test("crawl production HTML, metadata, headings and internal links", async (t) =
     );
   for (const path of routes) {
     const html = await get(path);
+    if (path === "/reel-maker") {
+      const archives = [...html.matchAll(/href="(https:\/\/github\.com\/[^"]+\/archive\/refs\/heads\/[^"]+\.zip)"/g)];
+      assert.equal(new Set(archives.map(match => match[1])).size, 6);
+      assert.ok(html.includes('href="/openscout-reel-kit.zip"'));
+      const zip = await fetch(local + "/openscout-reel-kit.zip");
+      const payload = Buffer.from(await zip.arrayBuffer());
+      assert.equal(payload.readUInt32LE(0), 0x04034b50);
+      for (const name of ["reel.py", "README.txt"]) assert.ok(payload.includes(name));
+    }
     if (path.startsWith("/category/"))
       assert.ok(html.includes('"CollectionPage"'));
     if (path.startsWith("/repository/")) {
