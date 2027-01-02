@@ -31,7 +31,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...[...paths, ...guides.map(guidePath)].map((path) => ({
       url: new URL(path, origin).href,
-      lastModified: path === "/reel-maker" || path === "/free-apis" || toolkit.has(path) ? "2027-01-02" : updated.includes(path) ? "2026-12-31" : revised,
+      lastModified: ["/", "/about", "/safety", "/reel-maker"].includes(path)
+        ? "2027-01-03"
+        : path === "/free-apis" || toolkit.has(path) ? "2027-01-02" : updated.includes(path) ? "2026-12-31" : revised,
     })),
   ];
 }

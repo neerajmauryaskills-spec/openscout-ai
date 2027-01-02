@@ -1,6 +1,7 @@
 // Run with node --test tests/seo.test.mjs against next start. No browser JS.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 
 const local = "http://127.0.0.1:" + (process.env.PORT || 3000);
 const origin = "https://www.openscoutai.online";
@@ -59,6 +60,7 @@ test("crawl production HTML, metadata, headings and internal links", async (t) =
     "/about",
     "/methodology",
     "/privacy",
+    "/safety",
   ])
     assert.ok(paths.includes(path), path);
   assert.ok(paths.some((p) => p.startsWith("/category/")));
@@ -106,6 +108,8 @@ test("crawl production HTML, metadata, headings and internal links", async (t) =
       assert.ok(html.includes('href="/openscout-reel-kit.zip"'));
       const zip = await fetch(local + "/openscout-reel-kit.zip");
       const payload = Buffer.from(await zip.arrayBuffer());
+      const checksum = createHash("sha256").update(payload).digest("hex").toUpperCase();
+      assert.ok((await get("/safety")).includes(checksum), "Published ZIP checksum");
       assert.equal(payload.readUInt32LE(0), 0x04034b50);
       for (const name of ["reel.py", "README.txt"]) assert.ok(payload.includes(name));
     }
@@ -116,6 +120,11 @@ test("crawl production HTML, metadata, headings and internal links", async (t) =
       if (paths.includes(path)) assert.ok(rss.includes(origin + path));
     }
     if (path === "/") {
+      assert.ok(html.includes("No account, payment or API key required"));
+      const headers = (await fetch(local)).headers;
+      assert.equal(headers.get("x-content-type-options"), "nosniff");
+      assert.match(headers.get("content-security-policy"), /frame-ancestors 'none'/);
+      assert.match(await get("/.well-known/security.txt"), /Contact: mailto:/);
       assert.ok(html.includes("Share card for") && html.includes("Find free alternatives"));
       const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
       const labels = [

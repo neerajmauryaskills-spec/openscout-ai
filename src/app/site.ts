@@ -3,6 +3,10 @@ import type { Metadata } from "next";
 export const origin = "https://www.openscoutai.online";
 export const brand = "OpenScout AI";
 export const pages = {
+  "/safety": [
+    "Verify OpenScout Downloads and Report Issues",
+    "Check the official OpenScout AI domain, review the Reel Kit source and SHA-256 checksum, and learn how to report suspicious links or security concerns.",
+  ],
   "/free-apis": [
     "Free APIs for Developers and Cloud API Keys",
     "Explore free cloud and AI API tiers, get your own key from official providers and try public endpoints without a key. Check usage limits before you build.",
