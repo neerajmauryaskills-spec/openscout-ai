@@ -48,7 +48,12 @@ export default function Privacy() {
       <p>
         We use Vercel Web Analytics for page views. Our integration removes
         query strings and fragments from page URLs and groups repository detail
-        paths together. GitHub issues are public. For private feedback or
+        paths together. We count search submissions, GitHub link clicks, repository saves,
+        card downloads, repository link copies and image shares in short-lived hosting logs.
+        A UTC date in local storage lets us count visits on later days in the same browser.
+        These events contain no user ID, search, repository name or voice data.
+        Do Not Track and Global Privacy Control disable these event requests.
+        GitHub issues are public. For private feedback or
         questions about your data,{" "}
         <a href="mailto:neerajmaurya20052005@gmail.com">email Neeraj Maurya</a>.
       </p>

@@ -1394,3 +1394,14 @@ progress::-webkit-progress-value {
     gap: 6px;
   }
 }
+
+.daily {margin: 0 0 62px;}
+.daily article {display:flex;flex-direction:column;min-width:0;border-top:2px solid var(--accent);}
+.daily article:nth-child(2) {border-top-color:var(--cyan);}
+.daily article:nth-child(3) {border-top-color:#41bc93;}
+.daily article h3 {margin:12px 0 0;font-size:22px;}
+.daily article p {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.daily article .between {margin-top:auto;}
+.share-sheet canvas {display:block;width:min(100%,46vh);height:auto;margin:16px auto;border-radius:14px;}
+.share-sheet .row {justify-content:center;}
+.share-sheet button {white-space:normal;}

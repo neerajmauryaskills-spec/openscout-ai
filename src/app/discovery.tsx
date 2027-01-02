@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import curated from "../../data/curated.json";
+import { recordAction } from "./signals";
 import { Voice } from "./voice";
 import { suggest } from "./feedback";
 import { refineURL } from "./refine";
@@ -70,6 +71,7 @@ export function SearchBox({
     )
       return notice("कोई तकनीकी शब्द जोड़ें, जैसे Python, चैटबॉट या वेबसाइट।");
     showPrompt(false);
+    recordAction("search");
     router.push(target);
   };
   return (
@@ -89,7 +91,7 @@ export function SearchBox({
           type="search"
           name="q"
           aria-label="Describe your project"
-          placeholder="Idea or GitHub URL"
+          placeholder="Try Photoshop, a task or GitHub URL"
           maxLength={500}
           required
           pattern=".*\S.*"
@@ -189,6 +191,7 @@ export function SearchBox({
                   if (license) url.searchParams.set("license", license);
                 }
                 showPrompt(false);
+                recordAction("search");
                 router.push(url.pathname + url.search);
               }}
             >
@@ -209,12 +212,10 @@ export function SearchBox({
           >
             Surprise me
           </button>
-          {examples.map((t, i) => (
-            <Link key={t} href={"/search?q=" + encodeURIComponent(t)}>
-              {!i && <Sparkles aria-hidden="true" />}
-              {t}
-            </Link>
-          ))}
+          <Link href="/alternatives/photoshop"><Sparkles aria-hidden="true" />Photoshop alternatives</Link>
+          <Link href="/best/ai-tools-for-students">Student AI tools</Link>
+          <Link href="/free-apis">Free APIs</Link>
+          <Link href="/alternatives">All alternatives →</Link>
         </div>
       )}
     </>

@@ -8,6 +8,38 @@ export type Section = keyof typeof sections;
 
 export const guides = [
   {
+    section: "alternatives",
+    slug: "photoshop",
+    title: "Free Photoshop Alternatives for PC and Mac",
+    description: "Compare GIMP and Krita for retouching photos, painting and opening layered PSD files. Try a practical export test before switching your desktop editor.",
+    answer: "Try GIMP for retouching photos and Krita for drawing with a tablet. Both are free desktop editors. Keep a backup of your Photoshop files while testing the switch.",
+    question: "Which parts of a PSD file do you need to edit?",
+    reason: "A thumbnail can look right even when editable text, masks or layer effects change. Compare the imported layers with a reference PNG exported from Photoshop.",
+    items: [
+      { id: "GNOME/gimp", label: "GIMP for photo edits", detail: "Open a duplicate photo, correct the levels and remove a small blemish with the Heal tool. Save the editable project as XCF and export a JPEG for the web." },
+      { id: "KDE/krita", label: "Krita for digital painting", detail: "Try your tablet on a new layer. Vary pen pressure and check the stroke edges at full size. Keep a KRA master so you can adjust the artwork later." }
+    ],
+    exercise: "Test a client handoff",
+    steps: "Export a layered PSD copy and ask a collaborator to edit one headline and hide one layer. If either operation fails, agree on a flattened delivery format or keep the existing workflow for that project.",
+    query: "image editor"
+  },
+  {
+    section: "best",
+    slug: "ai-tools-for-students",
+    title: "Free AI Tools for Students on GitHub",
+    description: "Turn a short lecture into study questions with free local AI tools. Compare speech transcription and text generation, hardware needs and privacy trade-offs.",
+    answer: "Use whisper.cpp to turn a permitted recording into text. Use Ollama with a local model to turn checked notes into practice questions. The two tools cover different steps.",
+    question: "Can you study without uploading class notes?",
+    reason: "Download the software and model files before working offline. Choose a local model, follow school rules and get permission before recording or processing anyone else’s voice.",
+    items: [
+      { id: "ggml-org/whisper.cpp", label: "whisper.cpp for lecture transcripts", detail: "Start with a one-minute WAV clip. For Hindi, choose a multilingual model instead of an English-only .en variant. Check names, dates and technical terms by ear." },
+      { id: "ollama/ollama", label: "Ollama for revision questions", detail: "Try a small local model that fits your laptop. Ask it to write three questions from your corrected notes and quote the line supporting each answer. Reject unsupported answers." }
+    ],
+    exercise: "Run a five-minute study test",
+    steps: "Close the notes, answer the questions and compare your answers with the original source. If correcting the transcript takes longer than writing notes, start with typed notes next time.",
+    query: "study tools"
+  },
+  {
     "section": "alternatives",
     "slug": "notion",
     "title": "Open-Source Notion Alternatives for Teams",
