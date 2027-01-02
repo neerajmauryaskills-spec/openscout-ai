@@ -1,0 +1,57 @@
+.reel-project {
+  display:flex;
+  flex-direction:column;
+  --tone:var(--cyan);
+}
+.reel-project:nth-child(even) {--tone:var(--accent);}
+.reel-project h3 {font-size:20px;margin:0;}
+.reel-project > p {flex:1;}
+.reel-project details {margin:18px 0 0;padding:12px 15px;background:var(--bg);}
+.reel-project summary {font-size:14px;}
+.reel-project pre,.reel-starter pre {white-space:pre-wrap;overflow-wrap:anywhere;}
+#starter {scroll-margin-top:24px;}
+.reel-starter {
+  display:grid;
+  grid-template-columns: minmax(180px,1fr) minmax(0,2.5fr);
+  gap:28px;
+  padding:clamp(18px,3vw,32px);
+  border-radius:22px;
+  border:1px solid var(--line);
+  background:radial-gradient(ellipse at 10% 50%,#754afe26,transparent 55%),var(--soft);
+  margin:32px 0 20px;
+}
+.reel-starter > div > small {color:var(--cyan);letter-spacing:1px;font-weight:650;}
+.reel-fields {display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:10px;}
+.reel-fields select,.reel-fields input {padding:10px 8px;}
+.reel-demo {display:grid;align-content:center;justify-items:center;gap:15px;}
+.reel-screen {
+  width:min(100%,188px);aspect-ratio:9/16;position:relative;
+  border-radius:18px;box-shadow:0 15px 46px #04061650;overflow:hidden;
+  background:linear-gradient(#463590,#f699aa,#654484,#12142c);
+  display:grid;place-items:center;
+}
+.reel-screen span,.reel-screen b {
+  position:absolute;left:12px;padding:4px 8px;background:#080925a8;
+  font:600 12px monospace;color:white;border-radius:7px;
+}
+.reel-screen span {top:12px;}
+.reel-screen b {bottom:12px;}
+.reel-picture {
+  position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;
+  background:radial-gradient(circle at 56% 49%,#fff1be 0 10%,transparent 11%),linear-gradient(#5637a2,#fd9b9d 60%,#ffcf85);
+  transition:transform .35s ease;
+}
+.reel-picture i {
+  position:absolute;inset:40% 0 0;background:#4e3576;
+  clip-path:polygon(0 12%,20% 50%,34% 27%,57% 62%,81% 12%,100% 39%,100% 100%,0 100%);
+}
+.reel-picture i+i {background:#141638;transform:scaleX(-1) translateY(26%);}
+.fill .reel-picture {transform:scale(3.17);}
+@media(max-width:720px) {
+  .reel-starter {grid-template-columns:minmax(0,1fr);gap:18px;}
+  .reel-screen {width:94px;border-radius:10px;}
+  .reel-screen span,.reel-screen b {left:7px;font-size:10px;}
+  .reel-fields {grid-template-columns:1fr 1fr;}
+  .reel-fields label:first-child {grid-column:1/-1;}
+}
+@media(prefers-reduced-motion:reduce){.reel-picture{transition:none;}}

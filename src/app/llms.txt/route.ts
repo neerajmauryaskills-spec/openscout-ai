@@ -24,6 +24,7 @@ export function GET() {
     link("/trending", "Trending projects"),
     link("/features", "Features"),
     link("/store", "App Store"),
+    link("/reel-maker", "Reel Maker and free video editing tools"),
     link("/battle", "Daily Repo Battle"),
     link("/build", "Build My Project"),
     link("/savings-calculator", "Savings Calculator"),

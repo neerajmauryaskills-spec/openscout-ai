@@ -48,6 +48,16 @@
 .discover-cards > a:nth-child(4) {--tone:#38c99d;}
 .discover-cards > a:nth-child(5) {--tone:#ec82ba;}
 .discover-cards > a:nth-child(6) {--tone:#759bff;}
+.discover-cards > .reel-entry {
+  grid-column: 1/-1;
+  --tone: #ec82ba;
+  background: linear-gradient(110deg,#e84b9d19,#9354ff16 58%,#45d9fb10),var(--soft);
+}
+.reel-wave {display:flex; gap:4px; align-items:center; margin-left:auto;}
+.reel-wave i {width:3px; border-radius:4px; background:var(--accent);}
+.reel-wave i:nth-child(-n+16) {background:var(--tone);}
+.reel-wave i:nth-child(n+34) {background:var(--cyan);}
+@media(max-width:900px){.reel-wave {display:none;}}
 .tool-page {max-width:980px;margin:42px auto;--tone:var(--accent);}
 .tool-page h1 {display:flex;gap:16px;align-items:center;margin:24px 0;}
 .tool-page h2 {font-size:21px;margin:12px 0;}
