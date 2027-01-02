@@ -3,9 +3,13 @@ import type { Metadata } from "next";
 export const origin = "https://www.openscoutai.online";
 export const brand = "OpenScout AI";
 export const pages = {
+  "/free-apis": [
+    "Free Cloud API Keys and No-Key APIs for Devs",
+    "Explore free cloud and AI API tiers, get your own key from official providers and try public endpoints without a key. Check usage limits before you build.",
+  ],
   "/reel-maker": [
     "Free Reel Maker and GitHub Video Editors",
-    "Find free GitHub tools for automatic cuts, subtitles and vertical video. Download source ZIPs or desktop apps and make a 9:16 reel locally with FFmpeg.",
+    "Explore free GitHub tools for video editing and song creation. Preview your own music, mix it with voice and export a vertical reel locally with FFmpeg.",
   ],
   "/store": [
     "Open-Source App Store for Everyday Software",

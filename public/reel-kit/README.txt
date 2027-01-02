@@ -21,3 +21,13 @@ The script keeps the first audio track when present. It does not pick
 highlights, remove pauses, transcribe audio or post to social networks.
 For those editing tools visit https://www.openscoutai.online/reel-maker.
 No network service or API key is used by this script.
+
+Optional soundtrack
+Copy music you own or have permission to publish into this folder.
+MP3, WAV, FLAC, M4A and OGG are supported. Example for Windows:
+  py reel.py "input.mp4" --music "song.mp3" --music-start 5 --volume 25 --mix
+On macOS or Linux use python3 instead of py. This skips the first five
+seconds of the song and mixes it at 25% with any original audio. Omit
+--mix to replace the original. Volume accepts 1-100 (default 30).
+Short songs end in silence on the music track. Longer songs stop with
+the video. To keep video audio alone, omit all soundtrack options.

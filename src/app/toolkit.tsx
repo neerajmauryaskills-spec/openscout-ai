@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Store, Swords, Layers, Calculator, GraduationCap, Laptop, Clapperboard } from "lucide-react";
+import { ArrowUpRight, Store, Swords, Layers, Calculator, GraduationCap, Laptop, Clapperboard, Cloud } from "lucide-react";
 import "./discovery-tools.css";
 
 const tools = [
@@ -9,7 +9,8 @@ const tools = [
   ["/savings-calculator", "Savings Calculator", "Estimate first-year software costs", Calculator],
   ["/student-projects", "Student Project Hub", "Find a project for your portfolio", GraduationCap],
   ["/compatibility", "Can I Run This?", "Check a repo against your laptop", Laptop],
-  ["/reel-maker", "Reel Maker", "Auto-cut footage, add captions and export vertical video", Clapperboard],
+  ["/reel-maker", "Reel Maker", "Create songs, mix music and export vertical video", Clapperboard],
+  ["/free-apis", "Free APIs", "Get your own cloud and AI keys or try APIs without a key", Cloud],
 ] as const;
 
 export function DiscoveryTools() {
@@ -17,7 +18,7 @@ export function DiscoveryTools() {
     <h2>Try without typing</h2>
     <div className="discover-cards">
       {tools.map(([url,title,subtitle,Icon]) => (
-        <Link key={url} href={url} className={url === "/reel-maker" ? "reel-entry" : undefined}>
+        <Link key={url} href={url} className={url === "/reel-maker" || url === "/free-apis" ? "reel-entry" : undefined}>
           <span className="discover-icon"><Icon aria-hidden="true"/></span>
           <span><strong>{title}</strong><small>{subtitle}</small></span>
           {url === "/reel-maker" && <span className="reel-wave" aria-hidden="true">

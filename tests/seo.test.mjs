@@ -45,6 +45,7 @@ test("crawl production HTML, metadata, headings and internal links", async (t) =
     "/student-projects",
     "/store",
     "/reel-maker",
+    "/free-apis",
     "/battle",
     "/savings-calculator",
     "/compatibility",
@@ -93,7 +94,11 @@ test("crawl production HTML, metadata, headings and internal links", async (t) =
     );
   for (const path of routes) {
     const html = await get(path);
+    if (path === "/free-apis") {
+      for (const label of ["No key", "Free tier with key", "Cloudflare Workers AI", "Open-Meteo"]) assert.ok(html.includes(label));
+    }
     if (path === "/reel-maker") {
+      assert.ok(html.includes('id="music"') && html.includes('type="file"'));
       const archives = [...html.matchAll(/href="(https:\/\/github\.com\/[^"]+\/archive\/refs\/heads\/[^"]+\.zip)"/g)];
       assert.equal(new Set(archives.map(match => match[1])).size, 6);
       assert.ok(html.includes('href="/openscout-reel-kit.zip"'));
