@@ -1,4 +1,5 @@
 import { Waves } from "./waves";
+import { DiscoveryTools } from "./toolkit";
 import Link from "next/link";
 import { metadataFor } from "./site";
 import { StructuredData } from "./structured-data";
@@ -43,6 +44,7 @@ export default function Home() {
         </p>
         <SearchBox hero />
       </div>
+      <DiscoveryTools />
       <section>
         <div className="between">
           <h2>Explore by Category</h2>

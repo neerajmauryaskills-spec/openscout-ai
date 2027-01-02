@@ -40,14 +40,16 @@ function evidence(text: string, pattern: RegExp) {
     .map((l) =>
       l
         .replace(/<[^>]*>/g, "")
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+        .replace(/https?:\/\/\S+/g, "")
         .replace(/[*_#\x60]/g, "")
         .trim(),
     )
     .find((l) => l.length < 280 && pattern.test(l));
 }
 
-export function Reality({ r }: { r: Repo }) {
-  const { data } = useResults({ id: r.repository, readme: true });
+export function Reality({ r, expanded = false }: { r: Repo; expanded?: boolean }) {
+  const { data, state } = useResults({ id: r.repository, readme: true });
   useEffect(() => {
     if (location.hash === "#requirements") {
       const detail =
@@ -83,11 +85,11 @@ export function Reality({ r }: { r: Repo }) {
     minimum && Number(ram) < Number(minimum[1])
       ? "RAM below stated minimum"
       : null,
-    diskMin && disk && Number(disk) < Number(diskMin[1])
+    disk && Number(disk) < 0 ? "Enter a non-negative disk size" : diskMin && disk && Number(disk) < Number(diskMin[1])
       ? "Insufficient disk space"
       : null,
     accelerator &&
-    gpu === "CPU only" &&
+    (gpu === "CPU only" || gpu === "Integrated") &&
     /\b(?:requires? (?:an? )?(?:NVIDIA )?GPU|GPU required)\b/i.test(accelerator)
       ? "GPU requirement needs review"
       : null,
@@ -104,7 +106,7 @@ export function Reality({ r }: { r: Repo }) {
     .slice(0, 2);
   return (
     <>
-      <details className="audit" id="requirements">
+      <details className="audit" id="requirements" open={expanded || undefined}>
         <summary>Can I run this? · Requirements &amp; setup</summary>
         <p>
           Check your device against explicit requirements in the README preview.
@@ -148,9 +150,10 @@ export function Reality({ r }: { r: Repo }) {
             />
           </label>
         </div>
+        {state}
         <p role="status">
           <strong>
-            {problems.length
+            {!text ? "No README evidence available yet. Compatibility is unknown." : problems.length
               ? problems.join(" · ")
               : "Compatibility unconfirmed. Check the requirements below."}
           </strong>

@@ -217,6 +217,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <div className="between">
             <Link href="/">OpenScout AI</Link>
             <div className="row footer-links">
+              <Link href="/#tools">Project tools</Link>
               <Link href="/methodology">How Scoring Works</Link>
               <a href="/feed.xml">RSS Feed</a>
               <a href="https://github.com/neerajmauryaskills-spec/openscout-ai">

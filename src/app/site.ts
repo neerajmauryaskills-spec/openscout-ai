@@ -3,6 +3,30 @@ import type { Metadata } from "next";
 export const origin = "https://www.openscoutai.online";
 export const brand = "OpenScout AI";
 export const pages = {
+  "/store": [
+    "Open-Source App Store for Everyday Software",
+    "Look up alternatives to Notion, Figma, Postman and more. Compare common tasks, review license information and save GitHub repositories for later.",
+  ],
+  "/battle": [
+    "Daily GitHub Repo Battle for Developers",
+    "Pick a GitHub project for a different scenario each day. Read the trade-offs, compare both repositories and build a streak saved in your browser.",
+  ],
+  "/build": [
+    "Project Architect for Open-Source Stacks",
+    "Plan a software project around your skills, memory and budget. Get a starter architecture, GitHub repositories and a practical roadmap to download.",
+  ],
+  "/savings-calculator": [
+    "Open-Source Software Savings Calculator",
+    "Estimate monthly and first-year savings from switching software. Include hosting, migration and support costs, then explore open-source alternatives.",
+  ],
+  "/student-projects": [
+    "Student Projects with GitHub Examples",
+    "Explore student projects by skill level, from a weekend Python exercise to a final-year app. Get GitHub references, milestones and interview questions.",
+  ],
+  "/compatibility": [
+    "Laptop Compatibility for GitHub Projects",
+    "Check a public GitHub README against your laptop’s RAM, storage, graphics and operating system. See documented limits, setup steps and missing details.",
+  ],
   "/best": [
     "Best GitHub Projects for Developers by Task",
     "Find open-source projects for learning Python and working with coding agents. Read the selection criteria, try a task and compare current GitHub activity.",

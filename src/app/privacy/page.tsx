@@ -6,7 +6,7 @@ export default function Privacy() {
     <article className="guide">
       <h1>OpenScout AI privacy and search data</h1>
       <p>
-        Last updated 31 December 2026. You can search without an account. Keep
+        Last updated 2 January 2027. You can search without an account. Keep
         passwords, API keys, private code and confidential requirements out of
         the search box.
       </p>
@@ -35,7 +35,10 @@ export default function Privacy() {
       <h2>Data kept in this browser</h2>
       <p>
         Local storage holds your theme, search history, recent repository IDs,
-        saved projects, folders, personal notes, stack and comparison choices.
+        saved projects, folders, personal notes, daily battle picks and streaks,
+        stack and comparison choices. Savings inputs and device specifications
+        stay in your tab. Sharing a savings summary copies the totals. The project
+        planner matches ideas locally until you follow a search link.
         Use Clear in the history sections on the <Link href="/">homepage</Link>,
         remove individual bookmarks under <Link href="/saved">Saved</Link>, or
         clear site data in your browser to remove all these preferences. This
