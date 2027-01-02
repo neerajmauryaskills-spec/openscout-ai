@@ -11,6 +11,9 @@ const graph = {
       name: brand,
       url,
       logo: origin + "/apple-touch-icon.png",
+      description: "Independent search and comparison tool for public GitHub repositories.",
+      founder: { "@type": "Person", name: "Neeraj Maurya", url: origin + "/about" },
+      sameAs: ["https://github.com/neerajmauryaskills-spec/openscout-ai"],
     },
     {
       "@type": "WebSite",
@@ -29,6 +32,7 @@ const graph = {
     },
     {
       "@type": "SoftwareApplication",
+      isAccessibleForFree: true,
       "@id": url + "#application",
       name: brand,
       url,

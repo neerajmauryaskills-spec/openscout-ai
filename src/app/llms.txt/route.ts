@@ -64,6 +64,7 @@ export function GET() {
     "## Optional",
     "",
     link("/about", "About OpenScout AI"),
+    link("/safety", "Official domain, download verification and private security contact"),
     link("/privacy", "Privacy"),
     "",
   ];

@@ -1,5 +1,9 @@
 # OpenScout AI
 
+Neeraj Maurya maintains this independent GitHub project discovery tool at **[www.openscoutai.online](https://www.openscoutai.online/)**. It is separate from the similarly named agent coordination and Reddit marketing products. No account, payment or API key is needed to search.
+
+[About the maintainer](https://www.openscoutai.online/about) · [Verify downloads and report security issues](https://www.openscoutai.online/safety) · [Privacy](https://www.openscoutai.online/privacy)
+
 Find public GitHub projects for a specific idea and compare up to four against the same requirements. OpenScout shows which search terms matched, when code was last pushed and what license GitHub reports.
 
 **[Try OpenScout](https://www.openscoutai.online/) · [Search React dashboards](https://www.openscoutai.online/search?q=React+dashboard) · [Explore trending projects](https://www.openscoutai.online/trending)**

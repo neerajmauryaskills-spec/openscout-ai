@@ -131,6 +131,7 @@ function Starter() {
           <a className="btn primary" href="/openscout-reel-kit.zip" download><Download/> Get starter ZIP</a>
           {valid && <Copy label="Copy command" text={()=>command}/>}
           <a className="accent" href="/reel-kit/reel.py" target="_blank" rel="noreferrer">View script</a>
+          <Link className="accent" href="/safety#download">Verify ZIP</Link>
         </div>
       </div>
     </section>

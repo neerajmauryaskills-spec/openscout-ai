@@ -220,6 +220,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <Link href="/search">Search</Link>
               <Link href="/features">Features</Link>
               <Link href="/about">About</Link>
+              <Link href="/safety">Safety &amp; contact</Link>
               <Link href="/#tools">Project tools</Link>
               <Link href="/methodology">How Scoring Works</Link>
               <a href="/feed.xml">RSS Feed</a>

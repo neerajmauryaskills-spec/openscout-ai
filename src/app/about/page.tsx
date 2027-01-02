@@ -10,6 +10,18 @@ export default function About() {
         open-source projects to try first. Search for a feature, inspect a
         repository and compare alternatives against one requirement.
       </p>
+      <h2>Which OpenScout is this?</h2>
+      <p>
+        This is the independent GitHub discovery tool at <Link href="/">www.openscoutai.online</Link>.
+        The agent coordination project at openscout.app and the Reddit marketing
+        tool called OpenScout are separate products. Their reviews and accounts
+        do not apply here.
+      </p>
+      <p>
+        Search and compare projects for free without an account, payment or API key.
+        <Link href="/safety"> Check downloads and report concerns</Link> or
+        read <Link href="/privacy">how your data is handled</Link>.
+      </p>
       <h2>Where the evidence comes from</h2>
       <p>
         Repository names, activity, licenses and popularity come from public

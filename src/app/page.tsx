@@ -42,6 +42,11 @@ export default function Home() {
           Search GitHub by app, task or repository URL. Compare licenses, activity and features before you switch.
         </p>
         <SearchBox hero />
+        <small style={{display:"block",marginTop:16}}>
+          No account, payment or API key required.{" "}
+          <Link className="accent" href="/about">Built by Neeraj Maurya</Link>
+          {" · "}<Link className="accent" href="/safety">Safety &amp; downloads</Link>
+        </small>
       </div>
       <DailyTools />
       <DiscoveryTools />
