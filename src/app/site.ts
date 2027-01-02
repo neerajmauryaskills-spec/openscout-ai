@@ -4,7 +4,7 @@ export const origin = "https://www.openscoutai.online";
 export const brand = "OpenScout AI";
 export const pages = {
   "/free-apis": [
-    "Free Cloud API Keys and No-Key APIs for Devs",
+    "Free APIs for Developers and Cloud API Keys",
     "Explore free cloud and AI API tiers, get your own key from official providers and try public endpoints without a key. Check usage limits before you build.",
   ],
   "/reel-maker": [
@@ -44,8 +44,8 @@ export const pages = {
     "Explore open-source alternatives to Cursor and Postman. Compare coding workflows and API clients, check project activity and plan a small migration trial.",
   ],
   "/": [
-    "Find and Compare Open-Source GitHub Projects",
-    "Find GitHub repositories for your next project. Filter by stack and license, inspect README files and compare activity and relevance across up to four choices.",
+    "Find Free Open-Source Software Alternatives",
+    "Find free alternatives to paid software on GitHub. Compare project activity, licenses and features, explore developer tools and save your shortlist.",
   ],
   "/search": [
     "Search GitHub Projects by Stack and License",

@@ -12,6 +12,8 @@ import {
   Scale,
   Clock,
 } from "lucide-react";
+import { ShareCard } from "./share-card";
+import { recordAction } from "./signals";
 import { ProjectTools } from "./tools";
 import { useLibrary } from "./shell";
 import type { Repo } from "./api/search/github";
@@ -314,7 +316,7 @@ export function Card({
           }
           title={stored ? "Remove saved repository" : "Save"}
           aria-pressed={stored}
-          onClick={() => change("saved", id)}
+          onClick={() => {if (!stored) recordAction("save"); change("saved", id);}}
         >
           <Bookmark
             aria-hidden="true"
@@ -406,6 +408,7 @@ export function Card({
       )}
       <ProjectTools r={r} query={query} />
       <div className="row actions">
+        <ShareCard id={id} detail={r.description || r.language || id} badge={"★ "+r.stars.toLocaleString("en-US")+" · "+r.license}/>
         {!detail && (
           <Link href={href}>
             View Details <ArrowUpRight aria-hidden="true" />

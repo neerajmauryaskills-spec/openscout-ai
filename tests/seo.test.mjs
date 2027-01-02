@@ -49,6 +49,8 @@ test("crawl production HTML, metadata, headings and internal links", async (t) =
     "/battle",
     "/savings-calculator",
     "/compatibility",
+    "/alternatives/photoshop",
+    "/best/ai-tools-for-students",
     "/alternatives/notion",
     "/alternatives/figma",
     "/best/free-ai-tools",
@@ -114,6 +116,7 @@ test("crawl production HTML, metadata, headings and internal links", async (t) =
       if (paths.includes(path)) assert.ok(rss.includes(origin + path));
     }
     if (path === "/") {
+      assert.ok(html.includes("Share card for") && html.includes("Find free alternatives"));
       const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
       const labels = [
         "How Scoring Works",

@@ -1,6 +1,6 @@
 "use client";
 import { useLibrary } from "./shell";
-export function Copy({ label, text }: { label: string; text: () => string }) {
+export function Copy({ label, text, onCopied }: { label: string; text: () => string; onCopied?: () => void }) {
   const { notice } = useLibrary();
   return (
     <button
@@ -8,6 +8,7 @@ export function Copy({ label, text }: { label: string; text: () => string }) {
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text());
+          onCopied?.();
           notice("Copied to clipboard");
         } catch {
           notice("Clipboard blocked. Allow copying in your browser.");

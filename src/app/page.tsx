@@ -20,9 +20,9 @@ import {
   Layers,
   BookOpen,
 } from "lucide-react";
-import { SearchBox, Trending, History } from "./discovery";
-import { Results, Method } from "./cards";
-import { languages } from "./filters";
+import { SearchBox, History } from "./discovery";
+import { DailyTools } from "./daily-tools";
+
 export const metadata = metadataFor("/");
 export default function Home() {
   return (
@@ -31,19 +31,19 @@ export default function Home() {
       <div className="hero">
         <Waves />
         <div className="eyebrow">
-          <Sparkles aria-hidden="true" /> GitHub repository intelligence
+          <Sparkles aria-hidden="true" /> Open-source software finder
         </div>
         <h1>
-          Discover Open Source.
+          Find free alternatives
           <br />
-          <span>Build Something Extraordinary.</span>
+          <span>to paid software.</span>
         </h1>
         <p>
-          Find and compare open-source GitHub repositories for your next big
-          idea.
+          Search GitHub by app, task or repository URL. Compare licenses, activity and features before you switch.
         </p>
         <SearchBox hero />
       </div>
+      <DailyTools />
       <DiscoveryTools />
       <section>
         <div className="between">
@@ -81,7 +81,7 @@ export default function Home() {
           ))}
         </div>
       </section>
-      <Trending home />
+
       <section>
         <h2>Developer guides</h2>
         <div className="grid">
@@ -102,65 +102,6 @@ export default function Home() {
             </div>
           ))}
         </div>
-      </section>
-      <section>
-        <h2>Popular Developer Technologies</h2>
-        <div className="row chips">
-          {[...languages, "React", "Docker", "Next.js", "PostgreSQL"].map(
-            (t) => (
-              <Link
-                key={t}
-                href={
-                  "/search?" +
-                  (languages.includes(t) ? "language=" : "q=") +
-                  encodeURIComponent(t) +
-                  "&sort=Most+Stars"
-                }
-              >
-                {t}
-              </Link>
-            ),
-          )}
-        </div>
-      </section>
-      <section>
-        <h2>How OpenScout Works</h2>
-        <div className="row chips">
-          <Link href="/search">Search repositories</Link>
-          <Link href="/features">Features</Link>
-          <Link href="/about">About OpenScout AI</Link>
-        </div>
-        <div className="grid">
-          {[
-            "Describe your idea",
-            "Inspect the evidence",
-            "Compare your shortlist",
-          ].map((t, i) => (
-            <div className="panel" key={t}>
-              <strong>
-                0{i + 1} / {t}
-              </strong>
-              <p>
-                {
-                  [
-                    "Search public GitHub projects by feature, stack or topic.",
-                    "Check term matches, activity, license and README details.",
-                    "Save projects here and compare up to four against one requirement.",
-                  ][i]
-                }
-              </p>
-            </div>
-          ))}
-        </div>
-        <Method />
-      </section>
-      <section>
-        <h2>Featured Open-Source Projects</h2>
-        <p>Developer tools ranked by total GitHub stars</p>
-        <Results
-          params={{ topic: "developer-tools", sort: "Most Stars" }}
-          limit={3}
-        />
       </section>
       <History />
     </>

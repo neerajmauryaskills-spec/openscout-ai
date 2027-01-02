@@ -11,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...Object.keys(pages).filter((p) => p !== "/saved"),
     ...categories.map((c) => "/category/" + c.slug),
   ];
-  const toolkit = new Set(["/", "/privacy", "/alternatives", "/best", "/best/free-ai-tools", "/best/ai-tools-for-8gb-ram", "/alternatives/notion", "/alternatives/figma", "/store", "/battle", "/build", "/savings-calculator", "/student-projects", "/compatibility"]);
+  const toolkit = new Set(["/alternatives/photoshop", "/best/ai-tools-for-students", "/", "/privacy", "/alternatives", "/best", "/best/free-ai-tools", "/best/ai-tools-for-8gb-ram", "/alternatives/notion", "/alternatives/figma", "/store", "/battle", "/build", "/savings-calculator", "/student-projects", "/compatibility"]);
   const updated = [
     "/",
     "/compare",
