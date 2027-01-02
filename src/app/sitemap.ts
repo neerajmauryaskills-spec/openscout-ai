@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...Object.keys(pages).filter((p) => p !== "/saved"),
     ...categories.map((c) => "/category/" + c.slug),
   ];
+  const toolkit = new Set(["/", "/privacy", "/alternatives", "/best", "/best/free-ai-tools", "/best/ai-tools-for-8gb-ram", "/alternatives/notion", "/alternatives/figma", "/store", "/battle", "/build", "/savings-calculator", "/student-projects", "/compatibility"]);
   const updated = [
     "/",
     "/compare",
@@ -30,7 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...[...paths, ...guides.map(guidePath)].map((path) => ({
       url: new URL(path, origin).href,
-      lastModified: updated.includes(path) ? "2026-12-31" : revised,
+      lastModified: toolkit.has(path) ? "2027-01-02" : updated.includes(path) ? "2026-12-31" : revised,
     })),
   ];
 }

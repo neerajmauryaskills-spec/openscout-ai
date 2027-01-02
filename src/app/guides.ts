@@ -8,6 +8,102 @@ export type Section = keyof typeof sections;
 
 export const guides = [
   {
+    "section": "alternatives",
+    "slug": "notion",
+    "title": "Open-Source Notion Alternatives for Teams",
+    "description": "Compare AppFlowy and AFFiNE for notes, boards and collaborative documents. Test a sample workspace before migrating your team away from Notion.",
+    "answer": "Start with AppFlowy for structured notes and boards. Try AFFiNE when diagrams and freeform planning are central to your workflow.",
+    "question": "What must survive the move?",
+    "reason": "List the views, permissions and links your team uses daily. A readable export can still lose relations or embedded content.",
+    "items": [
+      {
+        "id": "AppFlowy-IO/AppFlowy",
+        "label": "AppFlowy for project tracking",
+        "detail": "Recreate one board and move tasks between stages. Verify that two collaborators see the same updates. Check which sync features need a hosted service."
+      },
+      {
+        "id": "toeverything/AFFiNE",
+        "label": "AFFiNE for visual planning",
+        "detail": "Try mapping a design meeting on a canvas alongside the notes. Check export fidelity, deployment options and the license for each component you plan to use."
+      }
+    ],
+    "exercise": "Test a small workspace",
+    "steps": "Use a copy of an ordinary page with a table, image and internal link. Export the result and check it again before moving important data.",
+    "query": "notes"
+  },
+  {
+    "section": "alternatives",
+    "slug": "figma",
+    "title": "Open-Source Figma Alternatives for Designers",
+    "description": "Compare Penpot and Excalidraw for interface design, diagrams and team feedback. Learn what to test before moving a design workflow away from Figma.",
+    "answer": "Use Penpot for detailed interfaces and design handoff. Choose Excalidraw for quick sketches when your team is still deciding how a flow should work.",
+    "question": "Do you need a prototype or a sketch?",
+    "reason": "If engineers need exact spacing and reusable components, test handoff first. For a planning workshop, the speed of sketching and revising matters more.",
+    "items": [
+      {
+        "id": "penpot/penpot",
+        "label": "Penpot for product interfaces",
+        "detail": "Rebuild a small screen and reuse a button in two places. Ask a developer to inspect spacing and export an icon."
+      },
+      {
+        "id": "excalidraw/excalidraw",
+        "label": "Excalidraw for collaborative sketches",
+        "detail": "Draw the states of a checkout flow and label the arrows. It suits early feedback when exact visual styling would distract from the decisions."
+      }
+    ],
+    "exercise": "Check the handoff",
+    "steps": "Ask a teammate to change a label and send back an export. Inspect fonts, grouping and editable elements before adopting a workflow.",
+    "query": "design"
+  },
+  {
+    "section": "best",
+    "slug": "free-ai-tools",
+    "title": "Free AI Tools on GitHub for Local Projects",
+    "description": "Explore two open-source AI tools for running models locally. Compare interfaces, hardware trade-offs and model licenses before starting a free prototype.",
+    "answer": "Try Ollama for a local service or llama.cpp for direct control over inference settings. Budget separately for hardware, electricity and any paid APIs.",
+    "question": "What does free mean here?",
+    "reason": "A free runtime does not determine the rights to a model. Read the model card and license before distributing an app or its weights.",
+    "items": [
+      {
+        "id": "ollama/ollama",
+        "label": "Ollama for a local service",
+        "detail": "Choose a small model with documented requirements and test a short request from your application. Check which model is selected and where it runs."
+      },
+      {
+        "id": "ggml-org/llama.cpp",
+        "label": "llama.cpp for runtime control",
+        "detail": "Use the project examples to explore CPU inference and quantized weights. Compare speed and output quality with the same input."
+      }
+    ],
+    "exercise": "Compare a repeatable task",
+    "steps": "Use one short public paragraph and ask each configuration for three facts. Check correctness, latency and peak memory before scaling up.",
+    "query": "local inference"
+  },
+  {
+    "section": "best",
+    "slug": "ai-tools-for-8gb-ram",
+    "title": "Local AI Tools to Try on an 8 GB Laptop",
+    "description": "Plan a local AI experiment on a laptop with 8 GB RAM. Review small model choices, memory limits and ways to compare runtimes without assuming support.",
+    "answer": "On an 8 GB laptop, test a small quantized model with a short prompt first. Neither runtime guarantees that a given model will fit.",
+    "question": "How much memory is available?",
+    "reason": "Close unused workloads and measure free memory. Allow for the operating system, runtime and context cache. Download size alone cannot predict peak usage.",
+    "items": [
+      {
+        "id": "ggml-org/llama.cpp",
+        "label": "llama.cpp for a measured baseline",
+        "detail": "Start with a small compatible GGUF model and a short context. Record peak memory and stop if the system starts swapping heavily."
+      },
+      {
+        "id": "ollama/ollama",
+        "label": "Ollama for a repeatable local trial",
+        "detail": "Choose a small local model and run one request at a time. Confirm the model is local and check which processes remain loaded after the request."
+      }
+    ],
+    "exercise": "Record your limits",
+    "steps": "Increase prompt length in small steps. Record available memory and response time at each step. Prefer a smaller model if the laptop becomes unresponsive.",
+    "query": "local ai"
+  },
+  {
     section: "alternatives",
     slug: "cursor",
     title: "Open-Source Cursor Alternatives for Coding",
